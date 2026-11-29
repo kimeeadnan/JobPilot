@@ -12,6 +12,7 @@ adding one small class, not touching the tools.
 from __future__ import annotations
 
 import logging
+import re
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -117,6 +118,18 @@ def _strip_code_fences(text: str) -> str:
     return text.strip()
 
 
+RATE_LIMIT_RETRIES = 3
+RETRYABLE_CODES = {429, 500, 503}
+DEFAULT_RETRY_SECONDS = 20.0
+OVERLOAD_BACKOFF_SECONDS = 5.0  # 5s, 10s, 20s
+
+
+def _retry_delay(message: str) -> float:
+    """Free-tier 429 errors say e.g. 'Please retry in 11.3s'. Use that, plus a small buffer."""
+    found = re.search(r"retry in ([\d.]+)s", message)
+    return float(found.group(1)) + 1 if found else DEFAULT_RETRY_SECONDS
+
+
 class GeminiClient(LLMClient):
     def __init__(self, api_key: str, model: str, max_retries: int = 2) -> None:
         super().__init__(model, max_retries)
@@ -128,12 +141,24 @@ class GeminiClient(LLMClient):
         self._client = genai.Client(api_key=api_key, http_options=types.HttpOptions(api_version="v1beta"))
 
     def _generate(self, prompt: str, *, system: str | None, json_mode: bool, temperature: float) -> LLMResponse:
+        from google.genai import errors
+
         config = self._types.GenerateContentConfig(
             system_instruction=system,
             temperature=temperature,
             response_mime_type="application/json" if json_mode else "text/plain",
         )
-        resp = self._client.models.generate_content(model=self.model, contents=prompt, config=config)
+        for attempt in range(RATE_LIMIT_RETRIES + 1):
+            try:
+                resp = self._client.models.generate_content(model=self.model, contents=prompt, config=config)
+                break
+            except errors.APIError as err:
+                # 429 = rate limit, 500/503 = Gemini overloaded. Both are temporary, so wait and retry.
+                if err.code not in RETRYABLE_CODES or attempt == RATE_LIMIT_RETRIES:
+                    raise
+                wait = _retry_delay(str(err)) if err.code == 429 else OVERLOAD_BACKOFF_SECONDS * 2**attempt
+                logger.warning("Gemini error %s, waiting %.0fs (retry %d)", err.code, wait, attempt + 1)
+                time.sleep(wait)
         meta = resp.usage_metadata
         return LLMResponse(
             text=resp.text or "",

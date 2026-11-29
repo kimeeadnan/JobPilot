@@ -103,8 +103,9 @@ class SkillNormalisation(BaseModel):
 
 class MatchResult(BaseModel):
     score: int = Field(ge=0, le=100)
-    required_skill_coverage: float = Field(ge=0, le=1)
-    nice_skill_coverage: float = Field(ge=0, le=1)
+    # None = the posting lists no skills in that category, so it is left out of the score.
+    required_skill_coverage: float | None = Field(ge=0, le=1)
+    nice_skill_coverage: float | None = Field(ge=0, le=1)
     experience_fit: ExperienceFit
     matched_skills: list[str]
     missing_skills: list[str]

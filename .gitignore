@@ -18,3 +18,7 @@ venv/
 .vscode/
 .idea/
 .DS_Store
+
+# Personal test scripts (contain my resume)
+try_match.py
+jd.txt

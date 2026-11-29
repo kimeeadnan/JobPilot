@@ -40,8 +40,13 @@ JD_PARSER_SYSTEM = """\
 You extract structured data from job descriptions.
 Rules:
 - Only extract what the posting states or clearly implies. Never guess a company, salary or location.
-- Skills: short canonical names ("Python", "PyTorch", "REST APIs"), no duplicates, no soft skills \
-unless explicitly required.
+- title: the job title exactly as stated. If the posting gives no title, use "Unknown".
+- Skills: short canonical technical names ("Python", "PyTorch", "REST APIs"), no duplicates.
+- Do NOT put soft skills or spoken languages in skill lists (e.g. "communication", \
+"written English", "teamwork").
+- Alternatives: when the posting accepts any one of several skills ("Python or JavaScript", \
+"RAG, vector databases, or agent frameworks"), write them as ONE entry separated by " / " \
+(e.g. "Python / JavaScript"). Never list alternatives as separate required skills.
 - Put a skill in required_skills only if the posting says it is required/must-have; \
 "preferred", "bonus", "a plus" go to nice_to_have_skills.
 - Salary: monthly MYR integers. If an annual MYR figure is given, divide by 12. \
@@ -102,8 +107,8 @@ Write 3-4 sentences: what fits, what is missing, and whether it is worth applyin
 MATCH_EXPLAINER_USER = """\
 Role: {title}
 Score: {score}/100
-Required skill coverage: {required_coverage:.0%}
-Nice-to-have coverage: {nice_coverage:.0%}
+Required skill coverage: {required_coverage}
+Nice-to-have coverage: {nice_coverage}
 Experience fit: {experience_fit} (role asks {required_years} years, candidate has {candidate_years})
 Matched skills: {matched}
 Missing skills: {missing}"""
