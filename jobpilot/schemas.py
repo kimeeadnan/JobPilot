@@ -216,4 +216,6 @@ class Application(BaseModel):
     status: ApplicationStatus = "saved"
     date_saved: date = Field(default_factory=date.today)
     date_applied: date | None = None
+    updated_at: date = Field(default_factory=date.today, description="Last status change.")
+    missing_skills: list[str] = Field(default_factory=list, description="From the match, for insights.")
     notes: str = ""

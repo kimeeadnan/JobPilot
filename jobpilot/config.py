@@ -25,6 +25,7 @@ class Settings:
     gemini_api_key: str | None
     gemini_model: str
     llm_max_retries: int
+    db_path: str
 
 
 @lru_cache
@@ -43,4 +44,5 @@ def get_settings() -> Settings:
         gemini_api_key=os.getenv("GEMINI_API_KEY") or None,
         gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
         llm_max_retries=int(os.getenv("LLM_MAX_RETRIES", "2")),
+        db_path=os.getenv("JOBPILOT_DB", "data/jobpilot.db"),
     )

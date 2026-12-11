@@ -4,9 +4,11 @@ pydantic>=2.6            # validated, structured LLM outputs
 python-dotenv>=1.0       # load API keys from .env
 pypdf>=4.0               # read resume PDFs
 
+# UI (Week 3)
+streamlit>=1.40
+
 # Testing
 pytest>=8.0
 
 # Added in later weeks:
-# streamlit              # Week 3: UI
 # openai / anthropic     # optional alternative providers

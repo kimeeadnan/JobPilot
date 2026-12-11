@@ -2,7 +2,7 @@
 
 An AI agent that helps with my own job search: it reads a job description, compares it with my resume, scores the fit, finds skill gaps, drafts a tailored cover letter, and logs every application in a tracker.
 
-> 🚧 Work in progress. Weeks 1-2 done (parsers, matcher, writing tools, agent, CLI). Next: tracker + Streamlit UI.
+> 🚧 Work in progress. Weeks 1-3 done (parsers, matcher, writing tools, agent, CLI, tracker, insights, Streamlit UI). Next: evaluation + deploy.
 
 ## Planned features
 
@@ -27,13 +27,23 @@ pytest
 ## Use
 
 ```bash
+streamlit run app.py                                      # web UI
+```
+
+```bash
 python -m jobpilot run jd.txt resume.pdf --out report.md   # full pack
 python -m jobpilot match jd.txt resume.pdf                 # score only
 ```
 
 `run` parses both, scores the match, grades screening readiness (A-D), ranks skill gaps,
 and, if the score is 40+ (or `--force`), writes a cover letter and resume bullet rewrites.
-One full run is about 8 Gemini calls.
+One full run is about 8 Gemini calls. Add `--save` to put it in the tracker.
+
+```bash
+python -m jobpilot track list                  # tracker (SQLite, data/jobpilot.db)
+python -m jobpilot track status 3 interview    # saved | applied | interview | rejected | offer
+python -m jobpilot insights                    # this week's stats + tips
+```
 
 ## Ethics
 
