@@ -112,6 +112,99 @@ class MatchResult(BaseModel):
     explanation: str
 
 
+# --- F4: Gaps ----------------------------------------------------------------
+#
+# Python decides WHICH skills are missing (from MatchResult); the LLM only ranks
+# them and suggests how to close each one.
+
+GapImportance = Literal["required", "nice_to_have"]
+
+
+class GapAdvice(BaseModel):
+    skill: str = Field(description="The missing job skill, exactly as given.")
+    why_it_matters: str = Field(description="One sentence: why this role needs it.")
+    suggestion: str = Field(
+        description="One concrete, small way to close the gap in 1-4 weeks (a mini project, a course, a cert)."
+    )
+    related_experience: str | None = Field(
+        default=None,
+        description="A skill or project ALREADY on the resume that is related and worth mentioning, or null.",
+    )
+
+
+class GapAdviceList(BaseModel):
+    """LLM output: gaps ordered most important first."""
+
+    gaps: list[GapAdvice]
+
+
+class SkillGap(GapAdvice):
+    importance: GapImportance
+
+
+class GapReport(BaseModel):
+    gaps: list[SkillGap] = Field(default_factory=list)
+
+
+# --- F5: Cover letter --------------------------------------------------------
+
+
+class Claim(BaseModel):
+    claim: str = Field(description="A factual statement about the candidate that the letter makes.")
+    evidence: str = Field(description="A short EXACT quote from the resume that proves the claim.")
+
+
+class CoverLetterDraft(BaseModel):
+    """LLM output."""
+
+    body: str = Field(description="The full cover letter text, greeting to sign-off.")
+    claims: list[Claim] = Field(description="Every factual claim about the candidate in the letter.")
+
+
+class CoverLetter(CoverLetterDraft):
+    # Filled by the app: claims whose evidence could not be found in the resume.
+    unsupported_claims: list[str] = Field(default_factory=list)
+
+
+# --- F6: Resume bullets ------------------------------------------------------
+
+
+class BulletRewrite(BaseModel):
+    original: str = Field(description="The resume bullet or project description being rewritten, copied exactly.")
+    rewritten: str = Field(description="The improved bullet. Same facts, no new numbers, tools or results.")
+    why: str = Field(description="Short reason this version fits the job better.")
+
+
+class BulletSuggestions(BaseModel):
+    bullets: list[BulletRewrite]
+
+
+# --- F11: Screening readiness ------------------------------------------------
+#
+# A = clearly shown with real use (work/project), B = listed but no usage shown,
+# C = only related/transferable evidence, D = no evidence.
+
+Grade = Literal["A", "B", "C", "D"]
+
+
+class RequirementCheck(BaseModel):
+    requirement: str
+    grade: Grade
+    evidence: str | None = Field(default=None, description="EXACT short quote from the resume, or null.")
+    note: str = Field(default="", description="One short line: what a screener would think.")
+
+
+class ScreeningDraft(BaseModel):
+    """LLM output: one check per requirement, same order."""
+
+    checks: list[RequirementCheck]
+
+
+class ScreeningReport(BaseModel):
+    checks: list[RequirementCheck]
+    overall_grade: Grade
+
+
 # --- F7: Tracker -------------------------------------------------------------
 
 

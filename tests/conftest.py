@@ -59,9 +59,17 @@ Education: BSc Computer Science, Universiti Malaya, 2025.
 RESUME_JSON = {
     "name": "Ali bin Abu",
     "skills": ["Python", "torch", "SQL", "Git"],
-    "projects": [],
+    "projects": [
+        {"name": "Resume Bot", "description": "Telegram bot that answers questions about my resume", "technologies": ["Python"]}
+    ],
     "experience": [
-        {"title": "AI Intern", "company": "Foo Corp", "start": "Jun 2024", "end": "Dec 2024", "highlights": []}
+        {
+            "title": "AI Intern",
+            "company": "Foo Corp",
+            "start": "Jun 2024",
+            "end": "Dec 2024",
+            "highlights": ["Built a RAG chatbot in Python for internal HR documents"],
+        }
     ],
     "education": [{"institution": "Universiti Malaya", "degree": "BSc", "field": "Computer Science"}],
     "years_experience": 0.5,

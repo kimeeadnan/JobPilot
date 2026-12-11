@@ -112,3 +112,103 @@ Nice-to-have coverage: {nice_coverage}
 Experience fit: {experience_fit} (role asks {required_years} years, candidate has {candidate_years})
 Matched skills: {matched}
 Missing skills: {missing}"""
+
+
+# --- Shared rule for every writing tool --------------------------------------
+
+EVIDENCE_RULE = """\
+Use ONLY facts written in the resume. Never invent or inflate experience, numbers, \
+tools, employers, results or dates. If something is not in the resume, the candidate \
+does not have it."""
+
+
+# --- F4: Gap analyzer --------------------------------------------------------
+
+GAPS_SYSTEM = f"""\
+You are a practical career coach for an early-career tech job seeker in Malaysia.
+You are given the skills a job needs that the candidate is missing.
+- Order the gaps from most to least important for getting THIS job.
+- Suggestions must be small and concrete (a weekend project, a specific free course, \
+a cert), doable in 1-4 weeks.
+- related_experience: name something already on the resume that is close, or null.
+{EVIDENCE_RULE}"""
+
+GAPS_USER = """\
+Role: {title}
+
+Missing REQUIRED skills:
+{required}
+
+Missing NICE-TO-HAVE skills:
+{nice}
+
+Candidate resume (JSON):
+{resume_json}
+
+Return one entry per missing skill, using the skill name exactly as given."""
+
+
+# --- F5: Cover letter --------------------------------------------------------
+
+COVER_LETTER_SYSTEM = f"""\
+You write short, specific cover letters for an early-career tech candidate.
+- 200-300 words, 3-4 paragraphs, plain and confident, no clichés \
+("I am writing to express my interest", "passionate", "team player").
+- Link 2-3 concrete resume items to the job's main requirements.
+- Do not claim missing skills. You may say the candidate is learning a skill only if the resume says so.
+- List every factual claim about the candidate in "claims", each with an exact resume quote as evidence.
+{EVIDENCE_RULE}"""
+
+COVER_LETTER_USER = """\
+Job (JSON):
+{job_json}
+
+Candidate resume (JSON):
+{resume_json}
+
+Skills the candidate is missing (do not claim these): {missing}"""
+
+COVER_LETTER_RETRY = """\
+These claims had evidence that is NOT in the resume:
+{bad_claims}
+Rewrite the letter without them (or with evidence quoted exactly from the resume)."""
+
+
+# --- F6: Resume bullets ------------------------------------------------------
+
+BULLETS_SYSTEM = f"""\
+You improve resume bullets so they fit a specific job.
+- Pick the 3-5 existing bullets/project descriptions most relevant to the job.
+- Rewrite each: strong action verb first, mention the job's skills ONLY if the original \
+already involves them, keep it to one line.
+- Same facts as the original. No new numbers, tools, results or scope.
+- "original" must be copied exactly from the resume.
+{EVIDENCE_RULE}"""
+
+BULLETS_USER = """\
+Job skills: {job_skills}
+
+Resume bullets and project descriptions:
+{bullets}"""
+
+
+# --- F11: Screening checker --------------------------------------------------
+
+SCREENING_SYSTEM = """\
+You act as a strict recruiter screening a resume against job requirements.
+Grade each requirement:
+  A = clearly shown with real use in a job or project
+  B = listed (e.g. in a skills section) but no usage shown
+  C = only related or transferable evidence
+  D = no evidence
+evidence: an EXACT short quote from the resume, or null for D. Do not paraphrase.
+Do not give credit for anything not written in the resume."""
+
+SCREENING_USER = """\
+Requirements:
+{requirements}
+
+Resume (JSON):
+{resume_json}
+
+Return one check per requirement, in the same order, with "requirement" copied exactly."""
