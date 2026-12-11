@@ -1,0 +1,60 @@
+{
+  "c1_ai_grad": {
+    "name": "Aina Rahman (fictional)",
+    "skills": ["Python", "PyTorch", "scikit-learn", "pandas", "SQL", "Git", "FastAPI", "LangChain", "RAG", "Docker"],
+    "projects": [
+      {
+        "name": "Course Q&A Bot",
+        "description": "RAG chatbot that answers questions from university course notes using LangChain and a vector database",
+        "technologies": ["Python", "LangChain", "RAG", "FastAPI"]
+      },
+      {
+        "name": "Clinic No-Show Predictor",
+        "description": "Trained a scikit-learn model on public appointment data to predict missed appointments",
+        "technologies": ["Python", "scikit-learn", "pandas"]
+      }
+    ],
+    "experience": [
+      {
+        "title": "Machine Learning Intern",
+        "company": "Data Tani Sdn Bhd",
+        "start": "Jul 2024",
+        "end": "Dec 2024",
+        "highlights": [
+          "Fine-tuned a PyTorch image classifier to detect crop disease from field photos",
+          "Packaged the model as a FastAPI service in a Docker container",
+          "Wrote SQL queries to build the training dataset from farm records"
+        ]
+      }
+    ],
+    "education": [{"institution": "Universiti Teknologi Malaysia", "degree": "BSc", "field": "Computer Science", "graduation_year": 2025}],
+    "years_experience": 0.5
+  },
+  "c2_web_dev": {
+    "name": "Daniel Lim (fictional)",
+    "skills": ["JavaScript", "TypeScript", "React", "Node.js", "PostgreSQL", "Docker", "AWS", "Git", "HTML", "CSS", "REST APIs", "Jest"],
+    "projects": [
+      {
+        "name": "Hawker Finder",
+        "description": "React and Node.js web app that maps nearby hawker stalls with opening hours",
+        "technologies": ["React", "Node.js", "PostgreSQL"]
+      }
+    ],
+    "experience": [
+      {
+        "title": "Software Engineer",
+        "company": "Kirana Commerce",
+        "start": "Jan 2023",
+        "end": "Present",
+        "highlights": [
+          "Built REST APIs in Node.js and PostgreSQL for the order management system",
+          "Migrated three services to Docker and deployed them on AWS ECS",
+          "Built React and TypeScript admin dashboards used by 40 staff",
+          "Added Jest unit tests to the checkout module"
+        ]
+      }
+    ],
+    "education": [{"institution": "Multimedia University", "degree": "BSc", "field": "Software Engineering", "graduation_year": 2022}],
+    "years_experience": 2.0
+  }
+}

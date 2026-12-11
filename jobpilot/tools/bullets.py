@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from jobpilot.llm import prompts
 from jobpilot.llm.client import LLMClient, get_client
-from jobpilot.schemas import BulletRewrite, BulletSuggestions, JobPosting, MatchResult, ResumeProfile
+from jobpilot.schemas import BulletReport, BulletRewrite, BulletSuggestions, JobPosting, MatchResult, ResumeProfile
 from jobpilot.tools.evidence import words, resume_bullets
 
 MAX_BULLETS = 5
@@ -33,10 +33,10 @@ def is_honest(b: BulletRewrite, real_bullets: list[str], missing_skills: list[st
 
 def rewrite_bullets(
     job: JobPosting, resume: ResumeProfile, match_result: MatchResult, client: LLMClient | None = None
-) -> BulletSuggestions:
+) -> BulletReport:
     real = resume_bullets(resume)
     if not real:
-        return BulletSuggestions(bullets=[])
+        return BulletReport(bullets=[])
 
     client = client or get_client()
     out = client.structured(
@@ -49,4 +49,4 @@ def rewrite_bullets(
         temperature=0.3,
     )
     honest = [b for b in out.bullets if is_honest(b, real, match_result.missing_skills)]
-    return BulletSuggestions(bullets=honest[:MAX_BULLETS])
+    return BulletReport(bullets=honest[:MAX_BULLETS], dropped=len(out.bullets) - len(honest))

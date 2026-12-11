@@ -162,8 +162,10 @@ class CoverLetterDraft(BaseModel):
 
 
 class CoverLetter(CoverLetterDraft):
-    # Filled by the app: claims whose evidence could not be found in the resume.
-    unsupported_claims: list[str] = Field(default_factory=list)
+    # Filled by the app, not the model.
+    unsupported_claims: list[str] = Field(default_factory=list, description="Claims still unproven at the end.")
+    first_draft_unsupported: int = Field(default=0, description="Unproven claims in the first draft.")
+    revisions: int = Field(default=0, description="How many times the letter was sent back to fix claims.")
 
 
 # --- F6: Resume bullets ------------------------------------------------------
@@ -176,7 +178,13 @@ class BulletRewrite(BaseModel):
 
 
 class BulletSuggestions(BaseModel):
+    """LLM output."""
+
     bullets: list[BulletRewrite]
+
+
+class BulletReport(BulletSuggestions):
+    dropped: int = Field(default=0, description="Rewrites rejected by the honesty check.")
 
 
 # --- F11: Screening readiness ------------------------------------------------

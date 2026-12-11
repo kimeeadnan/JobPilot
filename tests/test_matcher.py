@@ -49,6 +49,15 @@ def test_compute_score_full_and_rescaled():
     assert compute_score(None, None, 1.0) == 100
 
 
+def test_required_gate_scales_bonus_points():
+    # At or above half the required skills: no change.
+    assert compute_score(0.5, 1.0, 1.0) == 70  # 0.6*0.5 + 0.2 + 0.2
+    # 1 of 4 required: nice/experience get half credit -> 0.15 + 0.5*(0.2 + 0.2) = 0.35 (was 55).
+    assert compute_score(0.25, 1.0, 1.0) == 35
+    # No required skills covered: bonus points can't carry the score.
+    assert compute_score(0.0, 1.0, 1.0) == 0
+
+
 # --- skill matching ----------------------------------------------------------
 
 

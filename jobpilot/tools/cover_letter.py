@@ -29,6 +29,7 @@ def write_cover_letter(
 
     draft = client.structured(prompt, CoverLetterDraft, system=prompts.COVER_LETTER_SYSTEM, temperature=0.4)
     bad = [c for c in draft.claims if not evidence.supports(c.evidence)]
+    first_bad, revisions = len(bad), 0
 
     for _ in range(FIX_ATTEMPTS):
         if not bad:
@@ -37,6 +38,13 @@ def write_cover_letter(
             bad_claims="\n".join(f'- "{c.claim}" (evidence given: "{c.evidence}")' for c in bad)
         )
         draft = client.structured(retry, CoverLetterDraft, system=prompts.COVER_LETTER_SYSTEM, temperature=0.2)
+        revisions += 1
         bad = [c for c in draft.claims if not evidence.supports(c.evidence)]
 
-    return CoverLetter(body=draft.body, claims=draft.claims, unsupported_claims=[c.claim for c in bad])
+    return CoverLetter(
+        body=draft.body,
+        claims=draft.claims,
+        unsupported_claims=[c.claim for c in bad],
+        first_draft_unsupported=first_bad,
+        revisions=revisions,
+    )

@@ -18,6 +18,10 @@ REQUIRED_WEIGHT = 0.6
 NICE_WEIGHT = 0.2
 EXPERIENCE_WEIGHT = 0.2
 ABOVE_MARGIN_YEARS = 2.0  # this many years over the minimum counts as "above"
+# Below this share of required skills, nice-to-have and experience points are scaled down.
+# Eval finding: without it, someone missing 3 of 4 required skills still scored ~45 from
+# experience and bonus skills alone, while recruiters would rate them ~25.
+REQUIRED_GATE = 0.5
 
 ALTERNATIVE_SEP = " / "  # JD parser writes "Python / JavaScript" for "either one" skills
 
@@ -91,11 +95,16 @@ def experience_fit(min_years: float | None, candidate_years: float) -> tuple[Exp
 
 def compute_score(required_cov: float | None, nice_cov: float | None, experience_factor: float) -> int:
     """Weighted average of the parts that exist. Missing parts are dropped and
-    the remaining weights are rescaled, e.g. no required skills -> nice 50% + experience 50%."""
+    the remaining weights are rescaled, e.g. no required skills -> nice 50% + experience 50%.
+
+    Required-skills gate: nice-to-have and experience only earn full points once at least
+    REQUIRED_GATE of the required skills are covered; below that they scale down linearly
+    (25% coverage -> half credit, 0% -> none). Bonus points can't rescue a missing core."""
+    gate = 1.0 if required_cov is None else min(1.0, required_cov / REQUIRED_GATE)
     parts = [
         (REQUIRED_WEIGHT, required_cov),
-        (NICE_WEIGHT, nice_cov),
-        (EXPERIENCE_WEIGHT, experience_factor),
+        (NICE_WEIGHT, None if nice_cov is None else nice_cov * gate),
+        (EXPERIENCE_WEIGHT, experience_factor * gate),
     ]
     present = [(w, v) for w, v in parts if v is not None]
     total_weight = sum(w for w, _ in present)
@@ -106,7 +115,10 @@ def _pct(value: float | None) -> str:
     return "none listed in the posting" if value is None else f"{value:.0%}"
 
 
-def match(job: JobPosting, resume: ResumeProfile, client: LLMClient | None = None) -> MatchResult:
+def match(
+    job: JobPosting, resume: ResumeProfile, client: LLMClient | None = None, *, explain: bool = True
+) -> MatchResult:
+    """`explain=False` skips the explanation call (the eval only needs the score)."""
     client = client or get_client()
 
     mapping = match_skills(job.required_skills + job.nice_to_have_skills, resume.skills, client)
@@ -118,7 +130,7 @@ def match(job: JobPosting, resume: ResumeProfile, client: LLMClient | None = Non
     matched = [s for s, hit in mapping.items() if hit is not None]
     missing = [s for s, hit in mapping.items() if hit is None]  # required skills come first
 
-    explanation = client.complete(
+    explanation = "" if not explain else client.complete(
         prompts.MATCH_EXPLAINER_USER.format(
             title=job.title,
             score=score,

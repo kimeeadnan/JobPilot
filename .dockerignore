@@ -1,0 +1,14 @@
+.env
+.venv/
+venv/
+data/
+eval/
+tests/
+docs/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.git/
+my_resume.*
+jd.txt
+try_*.py

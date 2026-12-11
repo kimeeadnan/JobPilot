@@ -18,7 +18,7 @@ from pydantic import BaseModel
 
 from jobpilot.llm.client import LLMClient, get_client
 from jobpilot.schemas import (
-    BulletSuggestions,
+    BulletReport,
     CoverLetter,
     GapReport,
     JobPosting,
@@ -44,7 +44,7 @@ class ApplicationPack(BaseModel):
     screening: ScreeningReport
     gaps: GapReport
     cover_letter: CoverLetter | None = None
-    bullets: BulletSuggestions | None = None
+    bullets: BulletReport | None = None
     steps: list[str]
 
 

@@ -1,0 +1,21 @@
+{
+  "_note": "human_score = how good a fit a recruiter would judge this pair (0-100), set by hand BEFORE running the system. Review and adjust these: they are the ground truth.",
+  "pairs": [
+    {"job": "j1_junior_ai",         "candidate": "c1_ai_grad", "human_score": 85},
+    {"job": "j1_junior_ai",         "candidate": "c2_web_dev", "human_score": 25},
+    {"job": "j2_grad_data_analyst", "candidate": "c1_ai_grad", "human_score": 45},
+    {"job": "j2_grad_data_analyst", "candidate": "c2_web_dev", "human_score": 15},
+    {"job": "j3_frontend_react",    "candidate": "c1_ai_grad", "human_score": 10},
+    {"job": "j3_frontend_react",    "candidate": "c2_web_dev", "human_score": 92},
+    {"job": "j4_senior_ml",         "candidate": "c1_ai_grad", "human_score": 15},
+    {"job": "j4_senior_ml",         "candidate": "c2_web_dev", "human_score": 10},
+    {"job": "j5_backend_node",      "candidate": "c1_ai_grad", "human_score": 20},
+    {"job": "j5_backend_node",      "candidate": "c2_web_dev", "human_score": 90},
+    {"job": "j6_bm_php",            "candidate": "c1_ai_grad", "human_score": 15},
+    {"job": "j6_bm_php",            "candidate": "c2_web_dev", "human_score": 30},
+    {"job": "j7_red_flag_intern",   "candidate": "c1_ai_grad", "human_score": 40},
+    {"job": "j7_red_flag_intern",   "candidate": "c2_web_dev", "human_score": 15},
+    {"job": "j8_junior_ds",         "candidate": "c1_ai_grad", "human_score": 88},
+    {"job": "j8_junior_ds",         "candidate": "c2_web_dev", "human_score": 15}
+  ]
+}

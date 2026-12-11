@@ -212,3 +212,18 @@ Resume (JSON):
 {resume_json}
 
 Return one check per requirement, in the same order, with "requirement" copied exactly."""
+
+
+# --- Eval baseline: "just ask the LLM for a score" ----------------------------
+
+BASELINE_SCORE_SYSTEM = """\
+You are a recruiter. Rate how well the candidate fits the job from 0 (no fit) to 100 (perfect fit)."""
+
+BASELINE_SCORE_USER = """\
+Job description:
+\"\"\"
+{jd_text}
+\"\"\"
+
+Candidate resume (JSON):
+{resume_json}"""

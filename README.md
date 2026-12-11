@@ -2,7 +2,7 @@
 
 An AI agent that helps with my own job search: it reads a job description, compares it with my resume, scores the fit, finds skill gaps, drafts a tailored cover letter, and logs every application in a tracker.
 
-> 🚧 Work in progress. Weeks 1-3 done (parsers, matcher, writing tools, agent, CLI, tracker, insights, Streamlit UI). Next: evaluation + deploy.
+> Weeks 1-4 done: parsers, matcher, writing tools, agent, CLI, tracker, insights, Streamlit UI, evaluation. See [eval/results.md](eval/results.md).
 
 ## Planned features
 
@@ -44,6 +44,21 @@ python -m jobpilot track list                  # tracker (SQLite, data/jobpilot.
 python -m jobpilot track status 3 interview    # saved | applied | interview | rejected | offer
 python -m jobpilot insights                    # this week's stats + tips
 ```
+
+## Evaluation
+
+```bash
+python -m eval.run_eval --letters
+```
+
+Runs a small labelled dataset (`eval/dataset/`, fictional postings and candidates) and writes
+[eval/results.md](eval/results.md): JD-parsing accuracy, match score vs human judgement
+(compared with just asking the LLM for a score), cover-letter faithfulness, and cost/latency.
+LLM responses are cached in `eval/.cache.json`, so re-runs are free.
+
+## Deploy
+
+Docker image for local use or Hugging Face Spaces: see [docs/deploy.md](docs/deploy.md).
 
 ## Ethics
 

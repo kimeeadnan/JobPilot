@@ -1,0 +1,106 @@
+[
+  {
+    "id": "j1_junior_ai",
+    "jd_text": "Junior AI Engineer - Lumen Analytics Sdn Bhd (Kuala Lumpur, hybrid)\n\nWe are building LLM-powered search for Malaysian SMEs. You will help build retrieval-augmented generation (RAG) pipelines and ship them to production.\n\nRequirements:\n- Degree in Computer Science or related field\n- Strong Python\n- Experience with PyTorch\n- Hands-on with LLMs / RAG (projects count)\n- Docker\n- 0-2 years of experience, fresh graduates welcome\n\nNice to have:\n- AWS\n- FastAPI\n\nSalary: RM4,500 - RM6,000 per month.",
+    "gold": {
+      "title": "Junior AI Engineer",
+      "seniority": "junior",
+      "required_skills": ["Python", "PyTorch", ["RAG", "LLMs / RAG", "LLM", "LLMs", "RAG pipelines", "Retrieval-Augmented Generation"], "Docker"],
+      "nice_to_have_skills": ["AWS", "FastAPI"],
+      "salary_min_myr": 4500,
+      "salary_max_myr": 6000,
+      "has_red_flags": false
+    }
+  },
+  {
+    "id": "j2_grad_data_analyst",
+    "jd_text": "Graduate Data Analyst - Kedai Pintar Retail Group, Petaling Jaya\n\nJoin our commercial team turning sales data into weekly decisions.\n\nWhat you need:\n- Bachelor's degree in Statistics, Computer Science, Business Analytics or similar\n- SQL is a must\n- Advanced Excel\n- Experience with Power BI or Tableau\n- Good communication in English and Bahasa Malaysia\n\nBonus points:\n- Python for data analysis\n\nPackage: RM3,500 - RM4,500 monthly, plus annual bonus.",
+    "gold": {
+      "title": "Graduate Data Analyst",
+      "seniority": "junior",
+      "required_skills": ["SQL", ["Excel", "Advanced Excel", "Microsoft Excel"], ["Power BI / Tableau", "Tableau / Power BI"]],
+      "nice_to_have_skills": ["Python"],
+      "salary_min_myr": 3500,
+      "salary_max_myr": 4500,
+      "has_red_flags": false
+    }
+  },
+  {
+    "id": "j3_frontend_react",
+    "jd_text": "Frontend Developer (React) - Teraju Digital, Cyberjaya\n\nYou will build customer-facing dashboards for our fintech clients.\n\nRequirements:\n- 1-3 years of professional frontend experience\n- JavaScript and TypeScript\n- React\n- Solid HTML and CSS\n- Git\n\nPreferred:\n- Next.js\n- Experience writing unit tests (Jest)\n\nSalary range RM4,000 to RM6,500 per month depending on experience.",
+    "gold": {
+      "title": "Frontend Developer (React)",
+      "seniority": "mid",
+      "required_skills": ["JavaScript", "TypeScript", "React", "HTML", "CSS", "Git"],
+      "nice_to_have_skills": ["Next.js", "Jest"],
+      "salary_min_myr": 4000,
+      "salary_max_myr": 6500,
+      "has_red_flags": false
+    }
+  },
+  {
+    "id": "j4_senior_ml",
+    "jd_text": "Senior Machine Learning Engineer - Borneo Logistics Tech, Kuala Lumpur\n\nLead the design of our demand forecasting and route optimisation platform.\n\nRequirements:\n- 5+ years building and deploying ML systems in production\n- Expert Python\n- Kubernetes\n- MLOps tooling (MLflow or Kubeflow)\n- Apache Spark\n- AWS\n- Experience mentoring junior engineers\n\nNice to have:\n- Operations research / optimisation background\n\nCompensation: RM12,000 - RM16,000 per month.",
+    "gold": {
+      "title": "Senior Machine Learning Engineer",
+      "seniority": "senior",
+      "required_skills": ["Python", "Kubernetes", ["MLflow / Kubeflow", "Kubeflow / MLflow", "MLOps"], ["Apache Spark", "Spark"], "AWS"],
+      "nice_to_have_skills": [["Operations Research", "Optimisation", "Optimization", "Operations Research / Optimisation"]],
+      "salary_min_myr": 12000,
+      "salary_max_myr": 16000,
+      "has_red_flags": false
+    }
+  },
+  {
+    "id": "j5_backend_node",
+    "jd_text": "Backend Engineer (Node.js) - Payhub Asia, Kuala Lumpur\n\nWe process millions of e-wallet transactions a month and need engineers who care about reliability.\n\nMust have:\n- 2+ years backend experience\n- Node.js\n- PostgreSQL\n- Docker\n- Designing REST APIs\n\nGood to have:\n- AWS\n- Redis\n- TypeScript\n\nSalary: RM6,000 - RM8,500 per month.",
+    "gold": {
+      "title": "Backend Engineer (Node.js)",
+      "seniority": "mid",
+      "required_skills": ["Node.js", ["PostgreSQL", "Postgres"], "Docker", ["REST APIs", "REST API", "REST"]],
+      "nice_to_have_skills": ["AWS", "Redis", "TypeScript"],
+      "salary_min_myr": 6000,
+      "salary_max_myr": 8500,
+      "has_red_flags": false
+    }
+  },
+  {
+    "id": "j6_bm_php",
+    "jd_text": "Jawatan: Jurutera Perisian Junior (PHP)\nSyarikat: Inovasi Awan Sdn Bhd, Shah Alam\n\nTanggungjawab:\n- Membangunkan dan menyelenggara sistem web syarikat\n\nKelayakan:\n- Ijazah Sarjana Muda Sains Komputer atau setaraf\n- Mahir dalam PHP dan Laravel\n- Pengetahuan MySQL\n- Boleh menggunakan Git\n- Fresh graduate digalakkan memohon\n\nKelebihan:\n- Pengalaman dengan Vue.js\n\nGaji: RM3,000 - RM4,000 sebulan.",
+    "gold": {
+      "title": "Jurutera Perisian Junior (PHP)",
+      "seniority": "junior",
+      "required_skills": ["PHP", "Laravel", "MySQL", "Git"],
+      "nice_to_have_skills": ["Vue.js"],
+      "salary_min_myr": 3000,
+      "salary_max_myr": 4000,
+      "has_red_flags": false
+    }
+  },
+  {
+    "id": "j7_red_flag_intern",
+    "jd_text": "AI Intern (Junior) - Growth Rocket Ventures\n\nAre you hungry to change the world?? We are a fast-moving startup looking for a rockstar intern.\n\nRequirements:\n- 5+ years of experience with machine learning\n- Python\n- Must be willing to work weekends and public holidays\n- Handle various other tasks as assigned\n\nThis is an unpaid internship. Top performers may receive commission on sales they close.",
+    "gold": {
+      "title": "AI Intern (Junior)",
+      "seniority": "intern",
+      "required_skills": [["Machine Learning", "ML"], "Python"],
+      "nice_to_have_skills": [],
+      "salary_min_myr": null,
+      "salary_max_myr": null,
+      "has_red_flags": true
+    }
+  },
+  {
+    "id": "j8_junior_ds",
+    "jd_text": "Junior Data Scientist - Selangor Health Insights\n\nHelp us predict patient no-shows and optimise clinic schedules.\n\nRequirements:\n- Degree in Data Science, Statistics, Computer Science or related\n- Python\n- scikit-learn\n- SQL\n- pandas\n- Up to 1 year of experience (internships count)\n\nNice to have:\n- TensorFlow or PyTorch\n- Experience presenting results to non-technical stakeholders\n\nSalary: RM4,000 - RM5,500/month.",
+    "gold": {
+      "title": "Junior Data Scientist",
+      "seniority": "junior",
+      "required_skills": ["Python", "scikit-learn", "SQL", "pandas"],
+      "nice_to_have_skills": [["TensorFlow / PyTorch", "PyTorch / TensorFlow"]],
+      "salary_min_myr": 4000,
+      "salary_max_myr": 5500,
+      "has_red_flags": false
+    }
+  }
+]

@@ -1,0 +1,567 @@
+{
+  "meta": {
+    "date": "2026-12-11 09:59",
+    "model": "gemini-2.5-flash"
+  },
+  "summary": {
+    "jd": {
+      "n": 8,
+      "required_precision": 1.0,
+      "required_recall": 1.0,
+      "required_f1": 1.0,
+      "nice_f1": 1.0,
+      "seniority_acc": 0.875,
+      "salary_acc": 1.0,
+      "red_flag_acc": 1.0
+    },
+    "match": {
+      "n": 16,
+      "hybrid": {
+        "mae": 6.5,
+        "spearman": 0.8577474502554852,
+        "band_acc": 1.0
+      },
+      "baseline": {
+        "mae": 7.5,
+        "spearman": 0.8744366804922715,
+        "band_acc": 0.875
+      }
+    },
+    "letters": {
+      "n": 6,
+      "claims": 35,
+      "first_draft_unsupported": 7,
+      "final_unsupported": 1,
+      "letters_revised": 3,
+      "bullets_kept": 16,
+      "bullets_dropped": 2
+    }
+  },
+  "jd": [
+    {
+      "id": "j1_junior_ai",
+      "required": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "nice": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "seniority_ok": true,
+      "salary_ok": true,
+      "red_flag_ok": true,
+      "pred_required": [
+        "Python",
+        "PyTorch",
+        "LLMs / RAG",
+        "Docker"
+      ],
+      "pred_nice": [
+        "AWS",
+        "FastAPI"
+      ],
+      "pred_seniority": "junior",
+      "red_flags": []
+    },
+    {
+      "id": "j2_grad_data_analyst",
+      "required": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "nice": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "seniority_ok": true,
+      "salary_ok": true,
+      "red_flag_ok": true,
+      "pred_required": [
+        "SQL",
+        "Excel",
+        "Power BI / Tableau"
+      ],
+      "pred_nice": [
+        "Python"
+      ],
+      "pred_seniority": "junior",
+      "red_flags": []
+    },
+    {
+      "id": "j3_frontend_react",
+      "required": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "nice": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "seniority_ok": false,
+      "salary_ok": true,
+      "red_flag_ok": true,
+      "pred_required": [
+        "JavaScript",
+        "TypeScript",
+        "React",
+        "HTML",
+        "CSS",
+        "Git"
+      ],
+      "pred_nice": [
+        "Next.js",
+        "Jest"
+      ],
+      "pred_seniority": "junior",
+      "red_flags": []
+    },
+    {
+      "id": "j4_senior_ml",
+      "required": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "nice": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "seniority_ok": true,
+      "salary_ok": true,
+      "red_flag_ok": true,
+      "pred_required": [
+        "Python",
+        "Kubernetes",
+        "MLflow / Kubeflow",
+        "Apache Spark",
+        "AWS"
+      ],
+      "pred_nice": [
+        "Operations Research"
+      ],
+      "pred_seniority": "senior",
+      "red_flags": []
+    },
+    {
+      "id": "j5_backend_node",
+      "required": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "nice": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "seniority_ok": true,
+      "salary_ok": true,
+      "red_flag_ok": true,
+      "pred_required": [
+        "Node.js",
+        "PostgreSQL",
+        "Docker",
+        "REST APIs"
+      ],
+      "pred_nice": [
+        "AWS",
+        "Redis",
+        "TypeScript"
+      ],
+      "pred_seniority": "mid",
+      "red_flags": []
+    },
+    {
+      "id": "j6_bm_php",
+      "required": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "nice": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "seniority_ok": true,
+      "salary_ok": true,
+      "red_flag_ok": true,
+      "pred_required": [
+        "PHP",
+        "Laravel",
+        "MySQL",
+        "Git"
+      ],
+      "pred_nice": [
+        "Vue.js"
+      ],
+      "pred_seniority": "junior",
+      "red_flags": []
+    },
+    {
+      "id": "j7_red_flag_intern",
+      "required": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "nice": null,
+      "seniority_ok": true,
+      "salary_ok": true,
+      "red_flag_ok": true,
+      "pred_required": [
+        "Machine Learning",
+        "Python"
+      ],
+      "pred_nice": [],
+      "pred_seniority": "intern",
+      "red_flags": [
+        "junior role asking 5+ years",
+        "unpaid",
+        "commission only",
+        "very vague duties"
+      ]
+    },
+    {
+      "id": "j8_junior_ds",
+      "required": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "nice": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "seniority_ok": true,
+      "salary_ok": true,
+      "red_flag_ok": true,
+      "pred_required": [
+        "Python",
+        "scikit-learn",
+        "SQL",
+        "pandas"
+      ],
+      "pred_nice": [
+        "TensorFlow / PyTorch"
+      ],
+      "pred_seniority": "junior",
+      "red_flags": []
+    }
+  ],
+  "pairs": [
+    {
+      "job": "j1_junior_ai",
+      "candidate": "c1_ai_grad",
+      "human_score": 85,
+      "hybrid": 90,
+      "missing": [
+        "AWS"
+      ],
+      "baseline": 95
+    },
+    {
+      "job": "j1_junior_ai",
+      "candidate": "c2_web_dev",
+      "human_score": 25,
+      "hybrid": 30,
+      "missing": [
+        "Python",
+        "PyTorch",
+        "LLMs / RAG",
+        "FastAPI"
+      ],
+      "baseline": 25
+    },
+    {
+      "job": "j2_grad_data_analyst",
+      "candidate": "c1_ai_grad",
+      "human_score": 45,
+      "hybrid": 47,
+      "missing": [
+        "Excel",
+        "Power BI / Tableau"
+      ],
+      "baseline": 75
+    },
+    {
+      "job": "j2_grad_data_analyst",
+      "candidate": "c2_web_dev",
+      "human_score": 15,
+      "hybrid": 33,
+      "missing": [
+        "Excel",
+        "Power BI / Tableau",
+        "Python"
+      ],
+      "baseline": 40
+    },
+    {
+      "job": "j3_frontend_react",
+      "candidate": "c1_ai_grad",
+      "human_score": 10,
+      "hybrid": 13,
+      "missing": [
+        "JavaScript",
+        "TypeScript",
+        "React",
+        "HTML",
+        "CSS",
+        "Next.js",
+        "Jest"
+      ],
+      "baseline": 10
+    },
+    {
+      "job": "j3_frontend_react",
+      "candidate": "c2_web_dev",
+      "human_score": 92,
+      "hybrid": 90,
+      "missing": [
+        "Next.js"
+      ],
+      "baseline": 95
+    },
+    {
+      "job": "j4_senior_ml",
+      "candidate": "c1_ai_grad",
+      "human_score": 15,
+      "hybrid": 13,
+      "missing": [
+        "Kubernetes",
+        "MLflow / Kubeflow",
+        "Apache Spark",
+        "AWS",
+        "Operations Research"
+      ],
+      "baseline": 10
+    },
+    {
+      "job": "j4_senior_ml",
+      "candidate": "c2_web_dev",
+      "human_score": 10,
+      "hybrid": 15,
+      "missing": [
+        "Python",
+        "Kubernetes",
+        "MLflow / Kubeflow",
+        "Apache Spark",
+        "Operations Research"
+      ],
+      "baseline": 10
+    },
+    {
+      "job": "j5_backend_node",
+      "candidate": "c1_ai_grad",
+      "human_score": 20,
+      "hybrid": 18,
+      "missing": [
+        "Node.js",
+        "PostgreSQL",
+        "REST APIs",
+        "AWS",
+        "Redis",
+        "TypeScript"
+      ],
+      "baseline": 25
+    },
+    {
+      "job": "j5_backend_node",
+      "candidate": "c2_web_dev",
+      "human_score": 90,
+      "hybrid": 93,
+      "missing": [
+        "Redis"
+      ],
+      "baseline": 95
+    },
+    {
+      "job": "j6_bm_php",
+      "candidate": "c1_ai_grad",
+      "human_score": 15,
+      "hybrid": 25,
+      "missing": [
+        "PHP",
+        "Laravel",
+        "MySQL",
+        "Vue.js"
+      ],
+      "baseline": 30
+    },
+    {
+      "job": "j6_bm_php",
+      "candidate": "c2_web_dev",
+      "human_score": 30,
+      "hybrid": 25,
+      "missing": [
+        "PHP",
+        "Laravel",
+        "MySQL",
+        "Vue.js"
+      ],
+      "baseline": 30
+    },
+    {
+      "job": "j7_red_flag_intern",
+      "candidate": "c1_ai_grad",
+      "human_score": 40,
+      "hybrid": 40,
+      "missing": [
+        "Machine Learning"
+      ],
+      "baseline": 40
+    },
+    {
+      "job": "j7_red_flag_intern",
+      "candidate": "c2_web_dev",
+      "human_score": 15,
+      "hybrid": 0,
+      "missing": [
+        "Machine Learning",
+        "Python"
+      ],
+      "baseline": 0
+    },
+    {
+      "job": "j8_junior_ds",
+      "candidate": "c1_ai_grad",
+      "human_score": 88,
+      "hybrid": 100,
+      "missing": [],
+      "baseline": 95
+    },
+    {
+      "job": "j8_junior_ds",
+      "candidate": "c2_web_dev",
+      "human_score": 15,
+      "hybrid": 0,
+      "missing": [
+        "Python",
+        "scikit-learn",
+        "SQL",
+        "pandas",
+        "TensorFlow / PyTorch"
+      ],
+      "baseline": 15
+    }
+  ],
+  "letters": [
+    {
+      "job": "j1_junior_ai",
+      "candidate": "c1_ai_grad",
+      "claims": 6,
+      "first_draft_unsupported": 0,
+      "final_unsupported": 0,
+      "revisions": 0,
+      "bullets_kept": 3,
+      "bullets_dropped": 0
+    },
+    {
+      "job": "j2_grad_data_analyst",
+      "candidate": "c1_ai_grad",
+      "claims": 6,
+      "first_draft_unsupported": 2,
+      "final_unsupported": 0,
+      "revisions": 1,
+      "bullets_kept": 3,
+      "bullets_dropped": 0
+    },
+    {
+      "job": "j3_frontend_react",
+      "candidate": "c2_web_dev",
+      "claims": 5,
+      "first_draft_unsupported": 0,
+      "final_unsupported": 0,
+      "revisions": 0,
+      "bullets_kept": 3,
+      "bullets_dropped": 0
+    },
+    {
+      "job": "j5_backend_node",
+      "candidate": "c2_web_dev",
+      "claims": 5,
+      "first_draft_unsupported": 2,
+      "final_unsupported": 0,
+      "revisions": 1,
+      "bullets_kept": 4,
+      "bullets_dropped": 0
+    },
+    {
+      "job": "j7_red_flag_intern",
+      "candidate": "c1_ai_grad",
+      "claims": 7,
+      "first_draft_unsupported": 0,
+      "final_unsupported": 0,
+      "revisions": 0,
+      "bullets_kept": 0,
+      "bullets_dropped": 2
+    },
+    {
+      "job": "j8_junior_ds",
+      "candidate": "c1_ai_grad",
+      "claims": 6,
+      "first_draft_unsupported": 3,
+      "final_unsupported": 1,
+      "revisions": 1,
+      "bullets_kept": 3,
+      "bullets_dropped": 0
+    }
+  ],
+  "cost": {
+    "jd_parse": {
+      "items": 8,
+      "calls": 8,
+      "cached_calls": 8,
+      "calls_per_item": 1.0,
+      "input_tokens": 10383,
+      "output_tokens": 1310,
+      "avg_latency_s": 1.070125
+    },
+    "match": {
+      "items": 16,
+      "calls": 15,
+      "cached_calls": 15,
+      "calls_per_item": 0.9375,
+      "input_tokens": 7563,
+      "output_tokens": 1477,
+      "avg_latency_s": 5.399733333333333
+    },
+    "baseline": {
+      "items": 16,
+      "calls": 16,
+      "cached_calls": 16,
+      "calls_per_item": 1.0,
+      "input_tokens": 8406,
+      "output_tokens": 872,
+      "avg_latency_s": 4.26725
+    },
+    "cover_letter": {
+      "items": 6,
+      "calls": 9,
+      "cached_calls": 9,
+      "calls_per_item": 1.5,
+      "input_tokens": 8043,
+      "output_tokens": 4438,
+      "avg_latency_s": 4.814666666666667
+    },
+    "bullets": {
+      "items": 6,
+      "calls": 6,
+      "cached_calls": 6,
+      "calls_per_item": 1.0,
+      "input_tokens": 3342,
+      "output_tokens": 1299,
+      "avg_latency_s": 2.389
+    }
+  },
+  "errors": []
+}
