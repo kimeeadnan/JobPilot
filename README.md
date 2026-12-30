@@ -12,7 +12,8 @@ An AI agent that helps with my own job search: it reads a job description, compa
 - **Gap Analyzer, Cover Letter Writer, Resume Tweaks**: evidence-only, never invents experience
 - **Screening Checker**: requirement-by-requirement A–D grade instead of a fake "ATS score"
 - **Application Tracker + Weekly Insights**: SQLite
-- **Streamlit UI**, with a Docker image ready for Hugging Face Spaces
+- **Web UI**: Next.js + TypeScript in `web/`, talking to a FastAPI backend in `jobpilot/api/`
+- **Streamlit UI** (`app.py`): the older single-file version, kept until the web UI replaces it
 
 ## Run locally
 
@@ -22,13 +23,18 @@ source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env   # then add your GEMINI_API_KEY
 pytest
+(cd web && npm ci)
 ```
 
 ## Use
 
 ```bash
-streamlit run app.py                                      # web UI
+./dev.sh                                                  # web UI on http://localhost:3000
 ```
+
+Or with Docker: `docker compose up --build`. The older UI is `streamlit run app.py`.
+
+Browser tests (fake LLM, no key needed): `cd web && npm run build && npx playwright install chromium && npm run test:e2e`.
 
 ```bash
 python -m jobpilot run jd.txt resume.pdf --out report.md   # full pack

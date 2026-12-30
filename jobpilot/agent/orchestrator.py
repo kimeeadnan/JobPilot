@@ -61,9 +61,12 @@ class Agent:
     min_score: int = DEFAULT_MIN_SCORE
     steps: list[str] = field(default_factory=list)
     failed: dict[str, str] = field(default_factory=dict)
+    on_step: Callable[[str], None] | None = None  # live progress, e.g. for the web UI
 
     def _log(self, msg: str) -> None:
         self.steps.append(msg)
+        if self.on_step:
+            self.on_step(msg)
 
     def _try(self, name: str, step: Callable[[], T]) -> T | None:
         try:

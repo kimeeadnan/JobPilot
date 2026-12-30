@@ -1,5 +1,18 @@
 # Deploying JobPilot
 
+## Next.js + FastAPI (Docker Compose)
+
+```bash
+docker compose up --build
+```
+
+Open <http://localhost:3000>. The key is read from `.env`, and the tracker is saved in `data/`.
+Both ports are bound to this computer only, because the app has no login: anyone who can reach it
+can read the tracker and use your key. For a public demo, set `JOBPILOT_DB=:memory:` (each browser
+gets its own temporary tracker) and leave `GEMINI_API_KEY` unset (visitors paste their own).
+
+The rest of this page is about the Streamlit version.
+
 The app is a single Docker image (see `Dockerfile`). It needs one secret: `GEMINI_API_KEY`.
 
 ## Hugging Face Spaces

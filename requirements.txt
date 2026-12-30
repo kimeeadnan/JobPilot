@@ -4,7 +4,12 @@ pydantic>=2.6,<3          # validated, structured LLM outputs
 python-dotenv>=1.0,<2     # load API keys from .env
 pypdf>=7.1,<8             # read resume PDFs
 
-# UI (Week 3)
+# API for the Next.js UI (web/)
+fastapi>=0.121,<1
+uvicorn>=0.30,<1
+python-multipart>=0.0.18  # resume upload
+
+# Streamlit UI (Week 3)
 streamlit>=1.68,<2
 pandas>=2.0
 

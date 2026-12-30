@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#eef1f4, #11161c);
+  --surface: light-dark(#ffffff, #1a2129);
+  --ink: light-dark(#17212b, #e6ebf0);
+  --muted: light-dark(#55636f, #9aa8b5);
+  --line: light-dark(#d3dae0, #303b46);
+  --accent: light-dark(#0b5cad, #7db8f5);
+  --on-accent: light-dark(#ffffff, #0d1722);
+  --good: light-dark(#17693f, #74cf9d);
+  --warn: light-dark(#8a5200, #edb765);
+  --bad: light-dark(#ab2828, #f49a94);
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+}
+
+@layer base {
+  body { background: var(--page); color: var(--ink); }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:not(:disabled), select, summary { cursor: pointer; }
+}
+
+@layer components {
+  .panel { @apply rounded-lg border border-line bg-surface p-5; }
+  .field { @apply w-full rounded-md border border-line bg-page px-3 py-2 text-ink placeholder:text-muted; }
+  .btn { @apply rounded-md border border-line bg-surface px-4 py-2 font-medium hover:border-accent disabled:opacity-50; }
+  .btn-primary { @apply border-accent bg-accent text-on-accent hover:opacity-90; }
+}

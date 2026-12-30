@@ -5,6 +5,7 @@ data/
 eval/
 tests/
 docs/
+web/
 __pycache__/
 *.py[cod]
 .pytest_cache/
