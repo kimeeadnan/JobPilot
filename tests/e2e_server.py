@@ -10,7 +10,7 @@ from fastapi import Request
 from jobpilot.api.main import app, llm_client
 from jobpilot.llm.client import LLMError
 from tests.conftest import RESUME_JSON, FakeClient
-from tests.test_app import _full_client_without_resume
+from tests.test_orchestrator import _full_client_without_resume
 
 
 class SlowFake(FakeClient):

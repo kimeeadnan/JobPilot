@@ -9,10 +9,6 @@ fastapi>=0.121,<1
 uvicorn>=0.30,<1
 python-multipart>=0.0.18  # resume upload
 
-# Streamlit UI (Week 3)
-streamlit>=1.68,<2
-pandas>=2.0
-
 # Testing
 pytest>=8.0,<10
 

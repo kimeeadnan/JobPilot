@@ -26,6 +26,13 @@ def _full_client():
     return FakeClient([JOB_JSON, RESUME_JSON, SYNONYMS, "Decent fit.", SCREENING, GAPS, LETTER, BULLETS])
 
 
+def _full_client_without_resume():
+    """Same as the full run, minus the resume-parse call (for callers that pass a ResumeProfile)."""
+    c = _full_client()
+    c.responses.pop(1)
+    return c
+
+
 def test_full_run(tmp_path):
     cv = tmp_path / "cv.txt"
     cv.write_text(RESUME_TEXT)

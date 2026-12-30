@@ -43,7 +43,7 @@ class Tracker:
         self.path = str(path or get_settings().db_path)
         if self.path != ":memory:":
             Path(self.path).parent.mkdir(parents=True, exist_ok=True)
-        self._conn = sqlite3.connect(self.path, check_same_thread=False)  # Streamlit reruns on other threads
+        self._conn = sqlite3.connect(self.path, check_same_thread=False)  # the API serves requests on several threads
         self._conn.row_factory = sqlite3.Row
         self._conn.execute(_SCHEMA)
         self._conn.commit()

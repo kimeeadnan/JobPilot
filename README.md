@@ -2,7 +2,7 @@
 
 An AI agent that helps with my own job search: it reads a job description, compares it with my resume, scores the fit, finds skill gaps, drafts a tailored cover letter, and logs every application in a tracker.
 
-> Weeks 1-4 done: parsers, matcher, writing tools, agent, CLI, tracker, insights, Streamlit UI, evaluation. See [eval/results.md](eval/results.md).
+> Weeks 1-4 done: parsers, matcher, writing tools, agent, CLI, tracker, insights, web UI, evaluation. See [eval/results.md](eval/results.md).
 
 ## Features
 
@@ -13,7 +13,6 @@ An AI agent that helps with my own job search: it reads a job description, compa
 - **Screening Checker**: requirement-by-requirement A–D grade instead of a fake "ATS score"
 - **Application Tracker + Weekly Insights**: SQLite
 - **Web UI**: Next.js + TypeScript in `web/`, talking to a FastAPI backend in `jobpilot/api/`
-- **Streamlit UI** (`app.py`): the older single-file version, kept until the web UI replaces it
 
 ## Run locally
 
@@ -32,7 +31,7 @@ pytest
 ./dev.sh                                                  # web UI on http://localhost:3000
 ```
 
-Or with Docker: `docker compose up --build`. The older UI is `streamlit run app.py`.
+Or with Docker: `docker compose up --build`.
 
 Browser tests (fake LLM, no key needed): `cd web && npm run build && npx playwright install chromium && npm run test:e2e`.
 
@@ -65,7 +64,7 @@ LLM responses are cached in `eval/.cache.json`, so re-runs are free.
 
 ## Deploy
 
-Docker image for local use or Hugging Face Spaces: see [docs/deploy.md](docs/deploy.md).
+Docker Compose setup and notes on a public demo: see [docs/deploy.md](docs/deploy.md).
 
 ## Ethics
 

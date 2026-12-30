@@ -9,7 +9,7 @@ from jobpilot.api import main as api
 from jobpilot.config import get_settings
 from jobpilot.llm.client import LLMError
 from tests.conftest import JD_TEXT, RESUME_JSON, RESUME_TEXT, FakeClient
-from tests.test_app import _full_client_without_resume
+from tests.test_orchestrator import _full_client_without_resume
 
 
 @pytest.fixture
