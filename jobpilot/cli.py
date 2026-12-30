@@ -13,16 +13,18 @@ JD_FILE can be "-" to read the job description from stdin (paste, then Ctrl+D).
 from __future__ import annotations
 
 import argparse
+import logging
+import sqlite3
 import sys
 from pathlib import Path
 
 from jobpilot.agent.orchestrator import DEFAULT_MIN_SCORE, ApplicationPack, run
 from jobpilot.config import ConfigError
-from jobpilot.llm.client import LLMClient, StructuredOutputError, get_client
-from jobpilot.schemas import Application, MatchResult
+from jobpilot.llm.client import LLMClient, LLMError, get_client
+from jobpilot.schemas import Application, CoverLetter, MatchResult
 from jobpilot.tools.jd_parser import parse_jd
 from jobpilot.tools.matcher import match
-from jobpilot.tools.resume_parser import parse_resume
+from jobpilot.tools.resume_parser import parse_resume, read_text_file
 from jobpilot.tracker.db import STATUSES, Tracker, application_from_pack
 from jobpilot.tracker.insights import format_insights, weekly_insights
 
@@ -33,7 +35,7 @@ def _read_jd(source: str) -> str:
     path = Path(source)
     if not path.exists():
         raise FileNotFoundError(f"Job description not found: {path}")
-    return path.read_text(encoding="utf-8")
+    return read_text_file(path)
 
 
 def _pct(value: float | None) -> str:
@@ -56,26 +58,42 @@ def format_match(result: MatchResult, title: str) -> str:
     return "\n".join(lines)
 
 
+def letter_warnings(letter: CoverLetter) -> list[str]:
+    out = [f"Not found in your resume: {c}" for c in letter.unsupported_claims]
+    out += [f"Mentions {s}, which is not on your resume." for s in letter.missing_skills_mentioned]
+    return out
+
+
+def _cell(text: str) -> str:
+    """Make text safe inside a Markdown table cell."""
+    return " ".join(text.replace("|", "/").split())
+
+
 def format_pack(pack: ApplicationPack) -> str:
     """Full application pack as Markdown."""
     job, m = pack.job, pack.match
     out = [
         f"# {job.title}" + (f" at {job.company}" if job.company else ""),
         "",
-        f"**Match score:** {m.score}/100  |  **Screening grade:** {pack.screening.overall_grade}",
+        f"**Match score:** {m.score}/100  |  "
+        f"**Screening grade:** {pack.screening.overall_grade if pack.screening else 'n/a'}",
     ]
+    if pack.failed:
+        out += ["", "> INCOMPLETE: some steps failed. Run it again to get them."]
+        out += [f"> - {name}: {err}" for name, err in pack.failed.items()]
     if job.red_flags:
         out += ["", "**Red flags:** " + "; ".join(job.red_flags)]
 
     out += ["", "## Match", "", format_match(m, job.title).split("\n", 1)[1]]
 
-    out += ["", "## Screening readiness", "", "| Requirement | Grade | Evidence / note |", "|---|---|---|"]
-    for c in pack.screening.checks:
-        detail = f'"{c.evidence}"' if c.evidence else ""
-        detail = " - ".join(x for x in (detail, c.note) if x).replace("|", "/")
-        out.append(f"| {c.requirement} | {c.grade} | {detail} |")
+    if pack.screening:
+        out += ["", "## Screening readiness", "", "| Requirement | Grade | Evidence / note |", "|---|---|---|"]
+        for c in pack.screening.checks:
+            detail = f'"{c.evidence}"' if c.evidence else ""
+            detail = " - ".join(x for x in (detail, c.note) if x)
+            out.append(f"| {_cell(c.requirement)} | {c.grade} | {_cell(detail)} |")
 
-    if pack.gaps.gaps:
+    if pack.gaps and pack.gaps.gaps:
         out += ["", "## Skill gaps (most important first)", ""]
         for i, g in enumerate(pack.gaps.gaps, 1):
             tag = "required" if g.importance == "required" else "nice to have"
@@ -91,9 +109,9 @@ def format_pack(pack: ApplicationPack) -> str:
 
     if pack.cover_letter:
         out += ["", "## Cover letter", "", pack.cover_letter.body]
-        if pack.cover_letter.unsupported_claims:
-            out += ["", "> WARNING: these claims could not be verified against your resume. Check or remove them:"]
-            out += [f"> - {c}" for c in pack.cover_letter.unsupported_claims]
+        warnings = letter_warnings(pack.cover_letter)
+        if warnings:
+            out += ["", "> WARNING: check these before sending:"] + [f"> - {w}" for w in warnings]
 
     out += ["", "## Agent steps", ""] + [f"- {s}" for s in pack.steps]
     return "\n".join(out) + "\n"
@@ -178,6 +196,9 @@ def _track(args, tracker: Tracker) -> None:
 def main(argv: list[str] | None = None, client: LLMClient | None = None) -> int:
     """Run the CLI. `client` lets tests inject a fake LLM."""
     args = build_parser().parse_args(argv)
+    # Shows "waiting 20s" during rate limits, so a pause doesn't look like a hang.
+    logging.basicConfig(level=logging.WARNING, format="%(message)s")
+    logging.getLogger("pypdf").setLevel(logging.CRITICAL)  # we print our own message for bad PDFs
 
     try:
         # Tracker commands need no API key.
@@ -194,6 +215,7 @@ def main(argv: list[str] | None = None, client: LLMClient | None = None) -> int:
             report = format_pack(pack)
             print(pack.model_dump_json(indent=2) if args.json else report)
             if args.out:
+                Path(args.out).parent.mkdir(parents=True, exist_ok=True)
                 Path(args.out).write_text(report, encoding="utf-8")
                 print(f"Saved report to {args.out}", file=sys.stderr)
             if args.save:
@@ -208,7 +230,7 @@ def main(argv: list[str] | None = None, client: LLMClient | None = None) -> int:
             resume = parse_resume(args.resume, client)
             result = match(job, resume, client)
             print(result.model_dump_json(indent=2) if args.json else format_match(result, job.title))
-    except (ConfigError, FileNotFoundError, ValueError, KeyError, StructuredOutputError) as err:
+    except (ConfigError, LLMError, OSError, ValueError, KeyError, sqlite3.Error) as err:
         msg = err.args[0] if isinstance(err, KeyError) and err.args else err
         print(f"Error: {msg}", file=sys.stderr)
         return 1

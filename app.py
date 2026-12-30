@@ -18,9 +18,9 @@ import pandas as pd
 import streamlit as st
 
 from jobpilot.agent.orchestrator import DEFAULT_MIN_SCORE, ApplicationPack, run
-from jobpilot.cli import format_pack
+from jobpilot.cli import format_pack, letter_warnings
 from jobpilot.config import ConfigError, get_settings
-from jobpilot.llm.client import LLMClient, StructuredOutputError, get_client
+from jobpilot.llm.client import LLMClient, LLMError, get_client
 from jobpilot.schemas import Application, ResumeProfile
 from jobpilot.tools.resume_parser import parse_resume
 from jobpilot.tracker.db import STATUSES, Tracker, application_from_pack
@@ -33,8 +33,20 @@ st.set_page_config(page_title="JobPilot", page_icon="🧭", layout="wide")
 
 
 @st.cache_resource
+def _shared_tracker(path: str) -> Tracker:
+    return Tracker(path)
+
+
 def get_tracker() -> Tracker:
-    return Tracker()
+    """The database file, shared by all sessions: right for one person running it locally.
+    JOBPILOT_DB=:memory: (the Docker default) gives each browser session its own private
+    tracker instead, so visitors to a public demo never see each other's applications."""
+    path = get_settings().db_path
+    if path != ":memory:":
+        return _shared_tracker(path)
+    if "tracker" not in st.session_state:
+        st.session_state.tracker = Tracker(path)
+    return st.session_state.tracker
 
 
 def llm_client() -> LLMClient | None:
@@ -53,7 +65,7 @@ def llm_client() -> LLMClient | None:
 
 
 def friendly_error(err: Exception) -> str:
-    if isinstance(err, (ConfigError, ValueError, FileNotFoundError, StructuredOutputError)):
+    if isinstance(err, (ConfigError, LLMError, ValueError, FileNotFoundError)):
         return str(err)
     return f"{type(err).__name__}: {err}"
 
@@ -123,6 +135,7 @@ def analyze_tab(resume: ResumeProfile | None) -> None:
         st.caption("Upload your resume in the sidebar first.")
 
     if go:
+        st.session_state.pop("pack", None)  # never show an old result next to a new error
         client = llm_client()
         if client is None:
             st.error(st.session_state.get("config_error", "No LLM configured."))
@@ -131,6 +144,7 @@ def analyze_tab(resume: ResumeProfile | None) -> None:
             try:
                 st.session_state.pack = run(jd, resume, client, force=force)
                 st.session_state.saved_pack = False
+                st.session_state.pop("letter_text", None)
             except Exception as err:  # noqa: BLE001
                 st.error(friendly_error(err))
                 return
@@ -138,6 +152,9 @@ def analyze_tab(resume: ResumeProfile | None) -> None:
     pack: ApplicationPack | None = st.session_state.get("pack")
     if pack:
         show_pack(pack)
+
+
+FAILED_NOTE = "This step failed, see the error above."
 
 
 def show_pack(pack: ApplicationPack) -> None:
@@ -150,10 +167,15 @@ def show_pack(pack: ApplicationPack) -> None:
 
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Match score", f"{m.score}/100")
-    c2.metric("Screening grade", pack.screening.overall_grade)
+    c2.metric("Screening grade", pack.screening.overall_grade if pack.screening else "n/a")
     c3.metric("Required skills", pct(m.required_skill_coverage))
     c4.metric("Experience", m.experience_fit)
 
+    if pack.failed:
+        st.error(
+            "Some steps failed. Analyze again to get them.\n\n"
+            + "\n".join(f"- **{name}**: {err}" for name, err in pack.failed.items())
+        )
     for flag in job.red_flags:
         st.warning(f"Red flag: {flag}")
     st.write(m.explanation)
@@ -163,17 +185,22 @@ def show_pack(pack: ApplicationPack) -> None:
     )
 
     with t_screen:
-        st.dataframe(
-            pd.DataFrame([c.model_dump() for c in pack.screening.checks]),
-            hide_index=True,
-            width="stretch",
-        )
+        if pack.screening:
+            st.dataframe(
+                pd.DataFrame([c.model_dump() for c in pack.screening.checks]),
+                hide_index=True,
+                width="stretch",
+            )
+        else:
+            st.info(FAILED_NOTE)
         st.caption("A = shown with real use · B = listed only · C = related only · D = no evidence")
 
     with t_gaps:
-        if not pack.gaps.gaps:
+        if pack.gaps is None:
+            st.info(FAILED_NOTE)
+        elif not pack.gaps.gaps:
             st.success("No missing skills.")
-        for i, g in enumerate(pack.gaps.gaps, 1):
+        for i, g in enumerate(pack.gaps.gaps if pack.gaps else [], 1):
             tag = "required" if g.importance == "required" else "nice to have"
             st.markdown(f"**{i}. {g.skill}** ({tag}): {g.why_it_matters}")
             st.markdown(f"- **Do:** {g.suggestion}")
@@ -181,19 +208,21 @@ def show_pack(pack: ApplicationPack) -> None:
                 st.markdown(f"- **Already on your resume:** {g.related_experience}")
 
     with t_letter:
-        if pack.cover_letter is None:
+        if "cover letter" in pack.failed:
+            st.info(FAILED_NOTE)
+        elif pack.cover_letter is None:
             st.info("Skipped because the score is low. Tick the box above and analyze again to write one anyway.")
         else:
-            if pack.cover_letter.unsupported_claims:
-                st.error(
-                    "These claims could not be found in your resume. Check or remove them:\n\n"
-                    + "\n".join(f"- {c}" for c in pack.cover_letter.unsupported_claims)
-                )
-            letter = st.text_area("Edit before sending", pack.cover_letter.body, height=350)
+            warnings = letter_warnings(pack.cover_letter)
+            if warnings:
+                st.error("Check these before sending:\n\n" + "\n".join(f"- {w}" for w in warnings))
+            letter = st.text_area("Edit before sending", pack.cover_letter.body, height=350, key="letter_text")
             st.download_button("Download .txt", letter, file_name=f"cover_letter_{slug(job.company)}.txt")
 
     with t_bullets:
-        if pack.bullets is None:
+        if "resume bullets" in pack.failed:
+            st.info(FAILED_NOTE)
+        elif pack.bullets is None:
             st.info("Skipped because the score is low.")
         elif not pack.bullets.bullets:
             st.info("No safe rewrites suggested.")
@@ -206,7 +235,10 @@ def show_pack(pack: ApplicationPack) -> None:
 
     st.divider()
     c1, c2 = st.columns([1, 1])
-    c1.download_button("Download full report (.md)", format_pack(pack), file_name=f"jobpilot_{slug(job.company)}.md")
+    report = pack
+    if pack.cover_letter:  # include the user's edits, not the original draft
+        report = pack.model_copy(update={"cover_letter": pack.cover_letter.model_copy(update={"body": letter})})
+    c1.download_button("Download full report (.md)", format_pack(report), file_name=f"jobpilot_{slug(job.company)}.md")
     if st.session_state.get("saved_pack"):
         c2.success("Saved to tracker.")
     elif c2.button("Save to tracker"):
@@ -281,22 +313,28 @@ def tracker_tab() -> None:
             "score": st.column_config.ProgressColumn("score", min_value=0, max_value=100, format="%d"),
             "delete": st.column_config.CheckboxColumn("delete"),
         },
-        key="tracker_editor",
+        # New key after each save: otherwise the old edits (e.g. "delete row 1") would be
+        # replayed onto whatever row is now in that position.
+        key=f"tracker_editor_{st.session_state.get('editor_version', 0)}",
     )
 
     if st.button("Save changes", type="primary"):
         changed = 0
         for before, after in zip(df.to_dict("records"), edited.to_dict("records"), strict=True):
-            if after["delete"]:
-                tracker.delete(after["id"])
-                changed += 1
-                continue
-            if after["status"] != before["status"]:
-                tracker.set_status(after["id"], after["status"])
-                changed += 1
-            if (after["notes"] or "") != (before["notes"] or ""):
-                tracker.set_notes(after["id"], after["notes"] or "")
-                changed += 1
+            try:
+                if after["delete"]:
+                    tracker.delete(after["id"])
+                    changed += 1
+                    continue
+                if after["status"] != before["status"]:
+                    tracker.set_status(after["id"], after["status"])
+                    changed += 1
+                if (after["notes"] or "") != (before["notes"] or ""):
+                    tracker.set_notes(after["id"], after["notes"] or "")
+                    changed += 1
+            except KeyError:
+                pass  # already deleted from another tab or the CLI
+        st.session_state.editor_version = st.session_state.get("editor_version", 0) + 1
         st.toast(f"{changed} change(s) saved")
         st.rerun()
 

@@ -15,7 +15,17 @@ from jobpilot.schemas import ResumeProfile
 
 def words(text: str) -> str:
     """Lowercase words only, so punctuation/quote/spacing differences don't matter."""
-    return " ".join(re.findall(r"[a-z0-9+#]+", text.lower()))
+    return " ".join(re.findall(r"(?:[^\W_]|[+#])+", text.lower()))
+
+
+def mentions(text: str, skill: str) -> bool:
+    """Word-prefix match, so "Dockerised"/"Dockerized" count as mentioning Docker.
+    Errs strict ("Java" also hits "JavaScript"). Names of 1-3 letters ("R", "Go", "AWS") must
+    match as a whole word with the same case, or "R" would hit every word starting with r."""
+    skill = skill.strip()
+    if len(skill) <= 3:
+        return re.search(rf"(?<![\w+#]){re.escape(skill)}(?![\w+#])", text) is not None
+    return f" {words(skill)}" in f" {words(text)}"
 
 
 def _strings(value) -> list[str]:
@@ -35,12 +45,37 @@ class ResumeEvidence:
     can't 'match' by gluing the end of one field to the start of the next."""
 
     def __init__(self, resume: ResumeProfile | BaseModel) -> None:
+        self._skills = {words(s) for s in getattr(resume, "skills", [])}
+        # Only descriptions of work done. Employer names ("Oracle") and job titles ("Machine Learning
+        # Intern") are too weak: in the eval, counting titles moved a poor match from 40 to 78.
+        self._work = [
+            s
+            for p in getattr(resume, "projects", [])
+            for s in [p.name, p.description, *p.technologies]
+        ] + [s for e in getattr(resume, "experience", []) for s in e.highlights]
         # Padded with spaces so "java" doesn't match inside "javascript".
         self._fields = [f" {w} " for s in _strings(resume.model_dump()) if (w := words(s))]
 
     def supports(self, quote: str | None) -> bool:
         q = words(quote or "")
-        return bool(q) and any(f" {q} " in f for f in self._fields)
+        if not q:
+            return False
+        if any(f" {q} " in f for f in self._fields):
+            return True
+        # "Python, SQL, and Git" quotes the skills section, which is stored as separate entries.
+        items = [words(i) for i in re.split(r",|;|\band\b", quote or "")]
+        items = [i for i in items if i]
+        return len(items) > 1 and all(i in self._skills for i in items)
+
+    def names_skill(self, skill: str) -> bool:
+        """True if a project or job on the resume names the skill, singular or plural ("REST APIs" / "REST API").
+        Case-sensitive, and never for 1-2 letter names, so "excel at" isn't Excel and "go" isn't Go."""
+        skill = skill.strip()
+        if len(skill) < 3:
+            return False
+        stem = skill[:-1] if len(skill) > 3 and skill.endswith("s") else skill
+        pattern = re.compile(rf"(?<![\w+#]){re.escape(stem)}s?(?![\w+#])")
+        return any(pattern.search(s) for s in self._work)
 
 
 def resume_bullets(resume: ResumeProfile) -> list[str]:

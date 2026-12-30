@@ -13,6 +13,15 @@ from jobpilot.schemas import ResumeProfile
 MIN_RESUME_CHARS = 100
 
 
+def read_text_file(path: Path) -> str:
+    """UTF-8 (with or without BOM), else Windows-1252, which older Notepad/Word exports use."""
+    data = path.read_bytes()
+    try:
+        return data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return data.decode("cp1252", errors="replace")
+
+
 def extract_text(path: str | Path) -> str:
     """Read a resume file (.pdf, .txt or .md) as plain text."""
     path = Path(path)
@@ -20,10 +29,14 @@ def extract_text(path: str | Path) -> str:
         raise FileNotFoundError(f"Resume not found: {path}")
 
     if path.suffix.lower() == ".pdf":
-        reader = PdfReader(path)
-        text = "\n".join(page.extract_text() or "" for page in reader.pages)
+        try:
+            text = "\n".join(page.extract_text() or "" for page in PdfReader(path).pages)
+        except Exception as err:  # noqa: BLE001 - pypdf raises many types on damaged or locked files
+            raise ValueError(
+                f"Could not read {path.name}: it looks damaged or password-protected. Export it again as a normal PDF."
+            ) from err
     elif path.suffix.lower() in {".txt", ".md"}:
-        text = path.read_text(encoding="utf-8")
+        text = read_text_file(path)
     else:
         raise ValueError(f"Unsupported resume format {path.suffix!r}. Use .pdf, .txt or .md.")
 

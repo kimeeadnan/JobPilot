@@ -71,3 +71,51 @@ def _full_client_without_resume():
     c = _full_client()
     c.responses.pop(1)
     return c
+
+
+def test_failed_steps_are_shown_not_crashed(app_env):
+    from jobpilot.agent.orchestrator import ApplicationPack, run
+    from jobpilot.schemas import ResumeProfile
+
+    pack = run(JD_TEXT, ResumeProfile(**RESUME_JSON), _full_client_without_resume())
+    broken = ApplicationPack(job=pack.job, resume=pack.resume, match=pack.match, steps=[],
+                             failed={"screening": "quota", "skill gaps": "quota", "cover letter": "quota",
+                                     "resume bullets": "quota"})
+    at = AppTest.from_file(APP, default_timeout=TIMEOUT)
+    at.session_state["pack"] = broken
+    at.run()
+    assert not at.exception
+    assert any("Some steps failed" in e.value for e in at.error)
+
+
+def test_memory_tracker_is_private_to_each_session(app_env, monkeypatch):
+    monkeypatch.setenv("JOBPILOT_DB", ":memory:")
+    get_settings.cache_clear()
+    first = AppTest.from_file(APP, default_timeout=TIMEOUT).run()
+    first.session_state["tracker"].add(Application(company="Secret", role="X", score=1))
+    second = AppTest.from_file(APP, default_timeout=TIMEOUT).run()
+    assert not first.exception and not second.exception
+    assert second.session_state["tracker"].list() == []
+
+
+def test_deleting_one_row_does_not_delete_the_next(app_env, monkeypatch):
+    t = Tracker(app_env)
+    for name in ("A", "B", "C"):
+        t.add(Application(company=name, role="X", score=1))
+
+    # Like the real widget, edits belong to a key: the first key has "delete" ticked on row 1.
+    first_key = []
+
+    def fake_editor(df, key, **_):
+        first_key[:] = first_key or [key]
+        out = df.copy()
+        if key == first_key[0]:
+            out.loc[0, "delete"] = True
+        return out
+
+    monkeypatch.setattr(st, "data_editor", fake_editor)
+    at = AppTest.from_file(APP, default_timeout=TIMEOUT).run()
+    for _ in range(2):  # the second save must do nothing
+        next(b for b in at.button if b.label == "Save changes").click().run()
+    assert not at.exception
+    assert [a.company for a in t.list()] == ["B", "A"]

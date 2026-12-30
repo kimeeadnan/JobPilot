@@ -3,30 +3,33 @@
 Guards (in Python, not trusted to the LLM):
   - `original` must be a real bullet from the resume.
   - The rewrite may not introduce a job skill the candidate is missing.
+  - The rewrite may not introduce a number the original does not have.
 """
 
 from __future__ import annotations
 
+import re
+
 from jobpilot.llm import prompts
 from jobpilot.llm.client import LLMClient, get_client
 from jobpilot.schemas import BulletReport, BulletRewrite, BulletSuggestions, JobPosting, MatchResult, ResumeProfile
-from jobpilot.tools.evidence import words, resume_bullets
+from jobpilot.tools.evidence import mentions, resume_bullets, words
 
 MAX_BULLETS = 5
 
 
-def _mentions(text: str, skill: str) -> bool:
-    """Word-prefix match, so "Dockerised"/"Dockerized" count as mentioning Docker.
-    Errs strict ("Java" also hits "JavaScript"): dropping a good bullet beats keeping a false one."""
-    return f" {words(skill)}" in f" {words(text)}"
+def _numbers(text: str) -> set[str]:
+    return set(re.findall(r"\d+(?:[.,]\d+)*", text))
 
 
 def is_honest(b: BulletRewrite, real_bullets: list[str], missing_skills: list[str]) -> bool:
     if words(b.original) not in {words(x) for x in real_bullets}:
         return False
+    if _numbers(b.rewritten) - _numbers(b.original):
+        return False  # invented a metric
     for skill in missing_skills:
         for option in skill.split(" / "):
-            if _mentions(b.rewritten, option) and not _mentions(b.original, option):
+            if mentions(b.rewritten, option) and not mentions(b.original, option):
                 return False  # claims a skill the candidate doesn't have
     return True
 

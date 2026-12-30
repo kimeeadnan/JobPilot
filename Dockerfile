@@ -5,7 +5,7 @@ FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    JOBPILOT_DB=/tmp/jobpilot.db
+    JOBPILOT_DB=:memory:
 
 # Hugging Face Spaces runs containers as uid 1000.
 RUN useradd -m -u 1000 app

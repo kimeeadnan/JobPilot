@@ -19,6 +19,8 @@ BULLETS = {
     ]
 }
 
+NO_MATCH_RESUME = ResumeProfile(name="Ali", skills=["Excel"], years_experience=0.5)
+
 
 def _full_client():
     return FakeClient([JOB_JSON, RESUME_JSON, SYNONYMS, "Decent fit.", SCREENING, GAPS, LETTER, BULLETS])
@@ -39,7 +41,7 @@ def test_full_run(tmp_path):
 
 
 def test_low_score_skips_materials():
-    resume = ResumeProfile(**{**RESUME_JSON, "skills": ["Excel"]})  # matches nothing
+    resume = NO_MATCH_RESUME
     client = FakeClient([JOB_JSON, {"matches": []}, "Poor fit.", {"checks": []}, GAPS])
 
     pack = run(JD_TEXT, resume, client)
@@ -51,11 +53,14 @@ def test_low_score_skips_materials():
 
 
 def test_force_writes_materials_anyway():
-    resume = ResumeProfile(**{**RESUME_JSON, "skills": ["Excel"]})
-    client = FakeClient([JOB_JSON, {"matches": []}, "Poor fit.", {"checks": []}, GAPS, LETTER, BULLETS])
+    letter = {"body": "Dear Hiring Manager, I use Excel.", "claims": [{"claim": "c", "evidence": "Excel"}]}
+    client = FakeClient([JOB_JSON, {"matches": []}, "Poor fit.", {"checks": []}, GAPS, letter])
 
-    pack = run(JD_TEXT, resume, client, force=True)
+    pack = run(JD_TEXT, NO_MATCH_RESUME, client, force=True)
+    assert pack.match.score < 40
     assert pack.cover_letter is not None
+    assert pack.bullets.bullets == []  # nothing on this resume to rewrite, so no LLM call
+    assert client.responses == []
 
 
 def test_cli_run_saves_report(tmp_path, capsys):

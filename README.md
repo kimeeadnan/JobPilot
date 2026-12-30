@@ -4,7 +4,7 @@ An AI agent that helps with my own job search: it reads a job description, compa
 
 > Weeks 1-4 done: parsers, matcher, writing tools, agent, CLI, tracker, insights, Streamlit UI, evaluation. See [eval/results.md](eval/results.md).
 
-## Planned features
+## Features
 
 - **JD Parser**: job description → structured JSON (skills, seniority, salary, red flags)
 - **Resume Parser**: PDF/text → structured profile
@@ -12,7 +12,7 @@ An AI agent that helps with my own job search: it reads a job description, compa
 - **Gap Analyzer, Cover Letter Writer, Resume Tweaks**: evidence-only, never invents experience
 - **Screening Checker**: requirement-by-requirement A–D grade instead of a fake "ATS score"
 - **Application Tracker + Weekly Insights**: SQLite
-- **Streamlit UI** deployed on Hugging Face Spaces
+- **Streamlit UI**, with a Docker image ready for Hugging Face Spaces
 
 ## Run locally
 
@@ -37,7 +37,8 @@ python -m jobpilot match jd.txt resume.pdf                 # score only
 
 `run` parses both, scores the match, grades screening readiness (A-D), ranks skill gaps,
 and, if the score is 40+ (or `--force`), writes a cover letter and resume bullet rewrites.
-One full run is about 8 Gemini calls. Add `--save` to put it in the tracker.
+One full run is about 8 Gemini calls. If a later step fails (quota, network), you still get the rest,
+with the failed step listed at the top. Add `--save` to put it in the tracker.
 
 ```bash
 python -m jobpilot track list                  # tracker (SQLite, data/jobpilot.db)

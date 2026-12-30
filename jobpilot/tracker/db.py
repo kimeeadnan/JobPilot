@@ -104,7 +104,9 @@ class Tracker:
         app = self.get(app_id)
         on = on or date.today()
         date_applied = app.date_applied
-        if status != "saved" and date_applied is None:
+        if status == "saved":
+            date_applied = None  # moved back: it wasn't sent, so insights must not count it
+        elif date_applied is None:
             date_applied = on  # moving past 'saved' means it was sent
         self._conn.execute(
             "UPDATE applications SET status = ?, date_applied = ?, updated_at = ? WHERE id = ?",

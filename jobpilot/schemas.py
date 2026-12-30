@@ -10,12 +10,17 @@ from __future__ import annotations
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 Seniority = Literal["intern", "junior", "mid", "senior", "unknown"]
 Language = Literal["en", "ms", "mixed"]
 ExperienceFit = Literal["below", "meets", "above"]
 ApplicationStatus = Literal["saved", "applied", "interview", "rejected", "offer"]
+
+
+def normalise_skill(skill: str) -> str:
+    """Key for comparing skill names: ignores case, hyphens and extra spaces."""
+    return " ".join(skill.lower().replace("-", " ").split())
 
 
 # --- F1: Job description -----------------------------------------------------
@@ -44,6 +49,24 @@ class JobPosting(BaseModel):
         default_factory=list,
         description="Warning signs, e.g. 'junior role asking 5 yrs exp', 'unpaid', 'vague duties'.",
     )
+
+    @model_validator(mode="after")
+    def _unique_skills(self) -> JobPosting:
+        """A skill listed twice (or as both required and nice-to-have) must count once."""
+        seen: set[str] = set()
+
+        def unique(skills: list[str]) -> list[str]:
+            out = []
+            for s in skills:
+                key = normalise_skill(s)
+                if key and key not in seen:
+                    seen.add(key)
+                    out.append(s)
+            return out
+
+        self.required_skills = unique(self.required_skills)
+        self.nice_to_have_skills = unique(self.nice_to_have_skills)
+        return self
 
 
 # --- F2: Resume --------------------------------------------------------------
@@ -166,6 +189,9 @@ class CoverLetter(CoverLetterDraft):
     unsupported_claims: list[str] = Field(default_factory=list, description="Claims still unproven at the end.")
     first_draft_unsupported: int = Field(default=0, description="Unproven claims in the first draft.")
     revisions: int = Field(default=0, description="How many times the letter was sent back to fix claims.")
+    missing_skills_mentioned: list[str] = Field(
+        default_factory=list, description="Skills the candidate lacks that the letter text still mentions."
+    )
 
 
 # --- F6: Resume bullets ------------------------------------------------------

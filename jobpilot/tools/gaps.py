@@ -8,7 +8,15 @@ from __future__ import annotations
 
 from jobpilot.llm import prompts
 from jobpilot.llm.client import LLMClient, get_client
-from jobpilot.schemas import GapAdviceList, GapReport, JobPosting, MatchResult, ResumeProfile, SkillGap
+from jobpilot.schemas import (
+    GapAdviceList,
+    GapReport,
+    JobPosting,
+    MatchResult,
+    ResumeProfile,
+    SkillGap,
+    normalise_skill,
+)
 
 
 def analyze_gaps(
@@ -34,9 +42,10 @@ def analyze_gaps(
     )
 
     # Keep only real missing skills (the LLM can't add gaps), in the LLM's ranking.
-    by_skill = {a.skill: a for a in advice.gaps if a.skill in missing}
-    ranked = [s for s in (a.skill for a in advice.gaps) if s in by_skill]
-    ranked = list(dict.fromkeys(ranked)) + [s for s in missing if s not in by_skill]  # anything it forgot goes last
+    # Compared by normalised name, so "docker" for "Docker" isn't thrown away.
+    real = {normalise_skill(s): s for s in missing}
+    by_skill = {real[k]: a for a in advice.gaps if (k := normalise_skill(a.skill)) in real}
+    ranked = list(by_skill) + [s for s in missing if s not in by_skill]  # anything it forgot goes last
 
     gaps = []
     for skill in ranked:

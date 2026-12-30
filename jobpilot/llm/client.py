@@ -28,7 +28,11 @@ logger = logging.getLogger(__name__)
 T = TypeVar("T", bound=BaseModel)
 
 
-class StructuredOutputError(Exception):
+class LLMError(Exception):
+    """The LLM could not be reached or gave no usable answer. The message is safe to show to users."""
+
+
+class StructuredOutputError(LLMError):
     """The LLM kept returning output that failed schema validation."""
 
 
@@ -75,7 +79,10 @@ class LLMClient(ABC):
 
     def complete(self, prompt: str, *, system: str | None = None, temperature: float = 0.0) -> str:
         """Free-text answer (e.g. a score explanation or cover letter)."""
-        return self._call(prompt, system=system, json_mode=False, temperature=temperature).strip()
+        text = self._call(prompt, system=system, json_mode=False, temperature=temperature).strip()
+        if not text:
+            raise LLMError("The model returned an empty answer.")
+        return text
 
     def structured(
         self,
@@ -119,15 +126,37 @@ def _strip_code_fences(text: str) -> str:
 
 
 RATE_LIMIT_RETRIES = 3
-RETRYABLE_CODES = {429, 500, 503}
+RETRYABLE_CODES = {429, 500, 502, 503, 504}
+REQUEST_TIMEOUT_SECONDS = 120  # the SDK default is to wait forever
+MAX_RATE_LIMIT_WAIT = 90.0  # told to wait longer than this -> give up and say so
 DEFAULT_RETRY_SECONDS = 20.0
 OVERLOAD_BACKOFF_SECONDS = 5.0  # 5s, 10s, 20s
+NETWORK_RETRIES = 1
+NETWORK_BACKOFF_SECONDS = 2.0
 
 
 def _retry_delay(message: str) -> float:
     """Free-tier 429 errors say e.g. 'Please retry in 11.3s'. Use that, plus a small buffer."""
     found = re.search(r"retry in ([\d.]+)s", message)
     return float(found.group(1)) + 1 if found else DEFAULT_RETRY_SECONDS
+
+
+def _is_network_error(err: Exception) -> bool:
+    """Timeouts, DNS failures, dropped connections. Matched by name because the SDK may use
+    either httpx or httpx2, whose classes are unrelated."""
+    return any(c.__name__ == "TransportError" for c in type(err).__mro__)
+
+
+def _friendly_api_error(code: int, message: str, model: str) -> str:
+    if code in (401, 403) or "API key" in message:
+        return "Gemini rejected the API key. Check GEMINI_API_KEY."
+    if code == 404:
+        return f"Gemini model {model!r} is not available. Set GEMINI_MODEL to a current model."
+    if code == 429:
+        return "Gemini quota used up. Wait a while (daily limits reset at midnight Pacific time) and try again."
+    if code >= 500:
+        return f"Gemini is overloaded or down (error {code}). Try again in a few minutes."
+    return f"Gemini error {code}: {message}"
 
 
 class GeminiClient(LLMClient):
@@ -138,7 +167,10 @@ class GeminiClient(LLMClient):
 
         self._types = types
         # v1beta is required for system_instruction (the v1 endpoint rejects it).
-        self._client = genai.Client(api_key=api_key, http_options=types.HttpOptions(api_version="v1beta"))
+        self._client = genai.Client(
+            api_key=api_key,
+            http_options=types.HttpOptions(api_version="v1beta", timeout=REQUEST_TIMEOUT_SECONDS * 1000),
+        )
 
     def _generate(self, prompt: str, *, system: str | None, json_mode: bool, temperature: float) -> LLMResponse:
         from google.genai import errors
@@ -153,12 +185,22 @@ class GeminiClient(LLMClient):
                 resp = self._client.models.generate_content(model=self.model, contents=prompt, config=config)
                 break
             except errors.APIError as err:
-                # 429 = rate limit, 500/503 = Gemini overloaded. Both are temporary, so wait and retry.
-                if err.code not in RETRYABLE_CODES or attempt == RATE_LIMIT_RETRIES:
-                    raise
+                # 429 = rate limit, 5xx = Gemini overloaded. Both are temporary, so wait and retry.
+                # A daily quota won't come back in seconds, so don't wait for that one.
                 wait = _retry_delay(str(err)) if err.code == 429 else OVERLOAD_BACKOFF_SECONDS * 2**attempt
+                daily = err.code == 429 and "PerDay" in str(err)
+                give_up = err.code not in RETRYABLE_CODES or daily or wait > MAX_RATE_LIMIT_WAIT
+                if give_up or attempt == RATE_LIMIT_RETRIES:
+                    raise LLMError(_friendly_api_error(err.code, err.message or str(err), self.model)) from err
                 logger.warning("Gemini error %s, waiting %.0fs (retry %d)", err.code, wait, attempt + 1)
                 time.sleep(wait)
+            except Exception as err:
+                if not _is_network_error(err):
+                    raise
+                if attempt >= NETWORK_RETRIES:
+                    raise LLMError("Could not reach Gemini. Check your internet connection and try again.") from err
+                logger.warning("Network error %s (retry %d)", type(err).__name__, attempt + 1)
+                time.sleep(NETWORK_BACKOFF_SECONDS)
         meta = resp.usage_metadata
         return LLMResponse(
             text=resp.text or "",

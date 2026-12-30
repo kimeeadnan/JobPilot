@@ -15,6 +15,9 @@ from dotenv import load_dotenv
 SUPPORTED_PROVIDERS = ("gemini",)
 
 
+PLACEHOLDER_KEY = "your-gemini-key-here"  # what .env.example ships with; same as "not set"
+
+
 class ConfigError(Exception):
     """Raised when required settings are missing or invalid."""
 
@@ -39,10 +42,16 @@ def get_settings() -> Settings:
             f"LLM_PROVIDER={provider!r} is not supported yet. Choose one of: {', '.join(SUPPORTED_PROVIDERS)}"
         )
 
+    retries = os.getenv("LLM_MAX_RETRIES", "").strip() or "2"
+    if not retries.isdigit():
+        raise ConfigError(f"LLM_MAX_RETRIES={retries!r} must be a whole number, 0 or more.")
+
+    key = os.getenv("GEMINI_API_KEY", "").strip()
+
     return Settings(
         llm_provider=provider,
-        gemini_api_key=os.getenv("GEMINI_API_KEY") or None,
-        gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
-        llm_max_retries=int(os.getenv("LLM_MAX_RETRIES", "2")),
-        db_path=os.getenv("JOBPILOT_DB", "data/jobpilot.db"),
+        gemini_api_key=key if key and key != PLACEHOLDER_KEY else None,
+        gemini_model=os.getenv("GEMINI_MODEL", "").strip() or "gemini-2.5-flash",
+        llm_max_retries=int(retries),
+        db_path=os.getenv("JOBPILOT_DB", "").strip() or "data/jobpilot.db",
     )

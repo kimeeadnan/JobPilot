@@ -31,8 +31,10 @@ The app is a single Docker image (see `Dockerfile`). It needs one secret: `GEMIN
 
 ### Things to know
 
-- **The tracker is not persistent on Spaces.** The database lives in `/tmp` and is wiped when
-  the Space restarts or sleeps. That's fine for a demo; for real use run it locally.
+- **The tracker is private and temporary on Spaces.** The image sets `JOBPILOT_DB=:memory:`, so each
+  browser session gets its own tracker, gone when the tab closes. Visitors never see each other's
+  applications. For real use run it locally. Don't point `JOBPILOT_DB` at a file on a public
+  Space: every visitor would share it.
 - **Shared key = shared quota.** If you set `GEMINI_API_KEY` as a secret, every visitor uses your
   free-tier quota (about 5 requests/min). For a public demo, consider leaving it unset.
 - **Resumes go to Gemini.** Anything uploaded is sent to Google's API for parsing. Don't invite

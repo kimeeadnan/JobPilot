@@ -2,6 +2,7 @@
 
 The score is computed in Python, not by the LLM:
   1. Exact skill matching in Python (after lowercasing/trimming).
+     Skills the resume names in its text but not in its skills list also count.
   2. LLM only for synonyms that exact matching missed ("torch" = "PyTorch").
      Its answers are checked against the real resume skills, so it can't invent one.
   3. Weighted formula -> score 0-100. Same inputs always give the same score.
@@ -11,8 +12,16 @@ The score is computed in Python, not by the LLM:
 from __future__ import annotations
 
 from jobpilot.llm import prompts
-from jobpilot.llm.client import LLMClient, get_client
-from jobpilot.schemas import ExperienceFit, JobPosting, MatchResult, ResumeProfile, SkillNormalisation
+from jobpilot.llm.client import LLMClient, LLMError, get_client
+from jobpilot.schemas import (
+    ExperienceFit,
+    JobPosting,
+    MatchResult,
+    ResumeProfile,
+    SkillNormalisation,
+    normalise_skill,
+)
+from jobpilot.tools.evidence import ResumeEvidence
 
 REQUIRED_WEIGHT = 0.6
 NICE_WEIGHT = 0.2
@@ -26,24 +35,27 @@ REQUIRED_GATE = 0.5
 ALTERNATIVE_SEP = " / "  # JD parser writes "Python / JavaScript" for "either one" skills
 
 
-def _norm(skill: str) -> str:
-    return " ".join(skill.lower().replace("-", " ").split())
-
-
 def _options(jd_skill: str) -> list[str]:
     """'Python / JavaScript' -> ['Python', 'JavaScript']. 'CI/CD' stays one option."""
     return [o.strip() for o in jd_skill.split(ALTERNATIVE_SEP) if o.strip()]
 
 
-def match_skills(jd_skills: list[str], resume_skills: list[str], client: LLMClient) -> dict[str, str | None]:
-    """Map each JD skill to the resume skill that satisfies it, or None."""
-    resume_by_norm = {_norm(s): s for s in resume_skills}
+def match_skills(
+    jd_skills: list[str], resume_skills: list[str], client: LLMClient, evidence: ResumeEvidence | None = None
+) -> dict[str, str | None]:
+    """Map each JD skill to the resume skill that satisfies it, or None.
+
+    `evidence` adds a search of the whole resume, for skills shown in a project or job
+    ("Exposed it through a REST API") that the parser left out of the skills list."""
+    resume_by_norm = {normalise_skill(s): s for s in resume_skills}
 
     # Step 1: exact matches in Python.
     result: dict[str, str | None] = {}
     unmatched_options: list[str] = []
     for jd_skill in jd_skills:
-        hit = next((resume_by_norm[_norm(o)] for o in _options(jd_skill) if _norm(o) in resume_by_norm), None)
+        hit = next((resume_by_norm[normalise_skill(o)] for o in _options(jd_skill) if normalise_skill(o) in resume_by_norm), None)
+        if hit is None and evidence:
+            hit = next((o for o in _options(jd_skill) if evidence.names_skill(o)), None)
         result[jd_skill] = hit
         if hit is None:
             unmatched_options += [o for o in _options(jd_skill) if o not in unmatched_options]
@@ -61,14 +73,14 @@ def match_skills(jd_skills: list[str], resume_skills: list[str], client: LLMClie
         system=prompts.SKILL_NORMALISER_SYSTEM,
     )
     synonyms = {
-        m.jd_skill: resume_by_norm[_norm(m.resume_skill)]
+        normalise_skill(m.jd_skill): resume_by_norm[normalise_skill(m.resume_skill)]
         for m in normalised.matches
-        if m.resume_skill and _norm(m.resume_skill) in resume_by_norm  # guard: must be a real resume skill
+        if m.resume_skill and normalise_skill(m.resume_skill) in resume_by_norm  # guard: must be a real resume skill
     }
 
     for jd_skill, hit in result.items():
         if hit is None:
-            result[jd_skill] = next((synonyms[o] for o in _options(jd_skill) if o in synonyms), None)
+            result[jd_skill] = next((synonyms[k] for o in _options(jd_skill) if (k := normalise_skill(o)) in synonyms), None)
     return result
 
 
@@ -121,7 +133,7 @@ def match(
     """`explain=False` skips the explanation call (the eval only needs the score)."""
     client = client or get_client()
 
-    mapping = match_skills(job.required_skills + job.nice_to_have_skills, resume.skills, client)
+    mapping = match_skills(job.required_skills + job.nice_to_have_skills, resume.skills, client, ResumeEvidence(resume))
     required_cov = coverage(job.required_skills, mapping)
     nice_cov = coverage(job.nice_to_have_skills, mapping)
     fit, exp_factor = experience_fit(job.min_years_experience, resume.years_experience)
@@ -130,20 +142,25 @@ def match(
     matched = [s for s, hit in mapping.items() if hit is not None]
     missing = [s for s, hit in mapping.items() if hit is None]  # required skills come first
 
-    explanation = "" if not explain else client.complete(
-        prompts.MATCH_EXPLAINER_USER.format(
-            title=job.title,
-            score=score,
-            required_coverage=_pct(required_cov),
-            nice_coverage=_pct(nice_cov),
-            experience_fit=fit,
-            required_years=job.min_years_experience if job.min_years_experience is not None else "not stated",
-            candidate_years=resume.years_experience,
-            matched=", ".join(matched) or "none",
-            missing=", ".join(missing) or "none",
-        ),
-        system=prompts.MATCH_EXPLAINER_SYSTEM,
-    )
+    explanation = ""
+    if explain:
+        try:
+            explanation = client.complete(
+                prompts.MATCH_EXPLAINER_USER.format(
+                    title=job.title,
+                    score=score,
+                    required_coverage=_pct(required_cov),
+                    nice_coverage=_pct(nice_cov),
+                    experience_fit=fit,
+                    required_years=job.min_years_experience if job.min_years_experience is not None else "not stated",
+                    candidate_years=resume.years_experience,
+                    matched=", ".join(matched) or "none",
+                    missing=", ".join(missing) or "none",
+                ),
+                system=prompts.MATCH_EXPLAINER_SYSTEM,
+            )
+        except LLMError as err:  # the score is already computed; don't lose it over the wording
+            explanation = f"(No written explanation: {err})"
 
     return MatchResult(
         score=score,

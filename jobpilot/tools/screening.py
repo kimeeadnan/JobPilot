@@ -11,7 +11,15 @@ from __future__ import annotations
 
 from jobpilot.llm import prompts
 from jobpilot.llm.client import LLMClient, get_client
-from jobpilot.schemas import Grade, JobPosting, RequirementCheck, ResumeProfile, ScreeningDraft, ScreeningReport
+from jobpilot.schemas import (
+    Grade,
+    JobPosting,
+    RequirementCheck,
+    ResumeProfile,
+    ScreeningDraft,
+    ScreeningReport,
+    normalise_skill,
+)
 from jobpilot.tools.evidence import ResumeEvidence
 
 POINTS: dict[str, int] = {"A": 4, "B": 3, "C": 2, "D": 1}
@@ -78,13 +86,13 @@ def check_screening(job: JobPosting, resume: ResumeProfile, client: LLMClient | 
             ScreeningDraft,
             system=prompts.SCREENING_SYSTEM,
         )
-        llm_checks = {c.requirement: c for c in draft.checks}
+        llm_checks = {normalise_skill(c.requirement): c for c in draft.checks}
 
     evidence = ResumeEvidence(resume)
 
     def graded(skill: str) -> RequirementCheck:
-        c = llm_checks.get(skill) or RequirementCheck(requirement=skill, grade="D", note="Not graded.")
-        return _verify(c, evidence)
+        c = llm_checks.get(normalise_skill(skill)) or RequirementCheck(requirement=skill, grade="D", note="Not graded.")
+        return _verify(c.model_copy(update={"requirement": skill}), evidence)
 
     required = [graded(s) for s in job.required_skills]
     nice = [graded(s) for s in job.nice_to_have_skills]
