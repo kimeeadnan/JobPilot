@@ -156,6 +156,9 @@ You write short, specific cover letters for an early-career tech candidate.
 ("I am writing to express my interest", "passionate", "team player").
 - Link 2-3 concrete resume items to the job's main requirements.
 - Do not claim missing skills. You may say the candidate is learning a skill only if the resume says so.
+- Do not stretch. If a skill appears only in the resume's skills list, say the candidate knows it, \
+never how, where or how often they used it. Do not add results, purposes, proficiency ("expert", "strong") \
+or habits ("daily") that the resume does not state.
 - List every factual claim about the candidate in "claims", each with an exact resume quote as evidence.
 {EVIDENCE_RULE}"""
 
@@ -169,9 +172,44 @@ Candidate resume (JSON):
 Skills the candidate is missing (do not claim these): {missing}"""
 
 COVER_LETTER_RETRY = """\
-These claims had evidence that is NOT in the resume:
-{bad_claims}
-Rewrite the letter without them (or with evidence quoted exactly from the resume)."""
+Your previous letter:
+\"\"\"
+{previous}
+\"\"\"
+
+Problems to fix:
+{problems}
+
+Return the letter again, in the same language, with ONLY these problems fixed: remove the claim, or \
+cut it back to exactly what the resume says. Leave the other sentences as they are."""
+
+WORDING_CHECK_SYSTEM = """\
+You compare a cover letter with the candidate's resume and list every sentence that says MORE about \
+the candidate's background than the resume does.
+Report a sentence if it adds something the resume does not state, such as:
+- how, where or how often a skill was used, when the resume only lists the skill
+- a level of skill ("expert", "strong", "extensive")
+- a result, benefit, purpose or number
+- a bigger role or scope ("led", "deployed to production", "across the company")
+Do NOT report:
+- the same fact in other words, or translated into another language
+- facts that follow directly from the resume (e.g. using Laravel means using PHP)
+- saying the candidate knows or has a skill the resume lists
+- opinions about fit, interest in the job, hopes, availability, greetings and sign-offs
+- statements about the job or the company
+If nothing is overstated, return an empty list. Most sentences are fine."""
+
+WORDING_CHECK_USER = """\
+Candidate resume (JSON):
+{resume_json}
+
+Job (JSON), for context only:
+{job_json}
+
+Cover letter:
+\"\"\"
+{letter}
+\"\"\""""
 
 
 # --- F6: Resume bullets ------------------------------------------------------

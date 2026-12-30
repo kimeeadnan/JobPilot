@@ -60,6 +60,9 @@ def format_match(result: MatchResult, title: str) -> str:
 
 def letter_warnings(letter: CoverLetter) -> list[str]:
     out = [f"Not found in your resume: {c}" for c in letter.unsupported_claims]
+    out += [f'Says more than your resume: "{o.sentence}" ({o.problem})' for o in letter.overstatements]
+    if not letter.wording_checked:
+        out.append("The wording check could not run, so compare the letter with your resume yourself.")
     out += [f"Mentions {s}, which is not on your resume." for s in letter.missing_skills_mentioned]
     return out
 

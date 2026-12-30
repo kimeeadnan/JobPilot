@@ -221,6 +221,10 @@ function Letter({ pack }: { pack: Pack }) {
 
   const warnings = [
     ...letter.unsupported_claims.map((c) => `Not found in your resume: ${c}`),
+    ...(letter.overstatements ?? []).map((o) => `Says more than your resume: “${o.sentence}” (${o.problem})`),
+    ...(letter.wording_checked === false
+      ? ["The wording check could not run, so compare the letter with your resume yourself."]
+      : []),
     ...letter.missing_skills_mentioned.map((s) => `Mentions ${s}, which is not on your resume.`),
   ];
 

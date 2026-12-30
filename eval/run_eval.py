@@ -187,6 +187,8 @@ def run_eval(
                         "claims": len(letter.claims),
                         "first_draft_unsupported": letter.first_draft_unsupported,
                         "final_unsupported": len(letter.unsupported_claims),
+                        "first_draft_overstated": letter.first_draft_overstatements,
+                        "final_overstated": len(letter.overstatements),
                         "revisions": letter.revisions,
                         "bullets_kept": len(bullets.bullets),
                         "bullets_dropped": bullets.dropped,
@@ -246,6 +248,8 @@ def summarize(results: dict) -> dict:
             "claims": claims,
             "first_draft_unsupported": sum(r["first_draft_unsupported"] for r in letters),
             "final_unsupported": sum(r["final_unsupported"] for r in letters),
+            "first_draft_overstated": sum(r["first_draft_overstated"] for r in letters),
+            "final_overstated": sum(r["final_overstated"] for r in letters),
             "letters_revised": sum(r["revisions"] > 0 for r in letters),
             "bullets_kept": sum(r["bullets_kept"] for r in letters),
             "bullets_dropped": sum(r["bullets_dropped"] for r in letters),
@@ -336,10 +340,15 @@ def to_markdown(results: dict, summary: dict, meta: dict) -> str:
             "|---|---|",
             f"| Claims made | {L['claims']} |",
             f"| Unproven claims in first drafts | {L['first_draft_unsupported']} |",
+            f"| Overstated sentences in first drafts | {L['first_draft_overstated']} |",
+            f"| Overstated sentences after the check | {L['final_overstated']} (shown to the user as warnings) |",
             f"| Letters sent back for a fix | {L['letters_revised']} |",
             f"| Unproven claims after the check | {L['final_unsupported']} (shown to the user as warnings) |",
             f"| Bullet rewrites kept | {L['bullets_kept']} |",
             f"| Bullet rewrites dropped by honesty check | {L['bullets_dropped']} |",
+            "",
+            "Overstated sentences are found by the app's own LLM check, so treat that count as a trend, not a "
+            "guarantee: it can miss some.",
             "",
         ]
     else:

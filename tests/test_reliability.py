@@ -19,7 +19,7 @@ from jobpilot.tools.resume_parser import extract_text
 from jobpilot.tools.screening import check_screening
 from jobpilot.tracker.db import Tracker
 from tests.conftest import JD_TEXT, JOB_JSON, RESUME_JSON, RESUME_TEXT, FakeClient
-from tests.test_orchestrator import SYNONYMS
+from tests.test_orchestrator import SYNONYMS, WORDING_OK
 
 RESUME = ResumeProfile(**RESUME_JSON)
 
@@ -228,6 +228,14 @@ def test_quoting_several_listed_skills_is_valid_evidence():
     assert not ev.supports("Python, SQL, Docker")
 
 
+def test_resume_entry_quoted_as_json_is_valid_evidence():
+    ev = ResumeEvidence(RESUME)
+    assert ev.supports('{"title": "AI Intern", "company": "Foo Corp", "start": "Jun 2024", "link": null}')
+    assert not ev.supports('{"title": "AI Intern", "company": "Google"}')
+    assert not ev.supports('{"title": "AI Intern", "company": "Universiti Malaya"}')  # mixes two entries
+    assert not ev.supports("{}")
+
+
 def test_bullet_with_invented_number_is_dropped():
     def honest(new, old="Built a chatbot for 50 users"):
         return is_honest(BulletRewrite(original=old, rewritten=new, why=""), [old], [])
@@ -251,13 +259,13 @@ def missing_docker():
 
 def test_letter_mentioning_a_missing_skill_is_flagged(missing_docker):
     letter = {"body": "I deploy with Docker daily.", "claims": [{"claim": "c", "evidence": "RAG chatbot"}]}
-    out = write_cover_letter(JobPosting(**JOB_JSON), RESUME, missing_docker, FakeClient([letter]))
+    out = write_cover_letter(JobPosting(**JOB_JSON), RESUME, missing_docker, FakeClient([letter, WORDING_OK]))
     assert out.unsupported_claims == [] and out.missing_skills_mentioned == ["Docker"]
 
 
 def test_letter_without_claims_is_not_treated_as_verified(missing_docker):
     empty = {"body": "Hello.", "claims": []}
-    out = write_cover_letter(JobPosting(**JOB_JSON), RESUME, missing_docker, FakeClient([empty, empty]))
+    out = write_cover_letter(JobPosting(**JOB_JSON), RESUME, missing_docker, FakeClient([empty, WORDING_OK, empty, WORDING_OK]))
     assert out.revisions == 1 and len(out.unsupported_claims) == 1
 
 

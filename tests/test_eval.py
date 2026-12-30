@@ -105,7 +105,9 @@ def test_run_eval_end_to_end():
             {"matches": [{"jd_skill": "PyTorch", "resume_skill": "torch"}]},  # synonyms (no explainer call)
             {"score": 70, "reason": "ok"},  # baseline
             {"body": "Dear...", "claims": [{"claim": "c", "evidence": "Fake award"}]},  # letter, bad claim
+            {"overstatements": []},  # wording check
             {"body": "Dear...", "claims": [{"claim": "c", "evidence": "RAG chatbot"}]},  # fixed
+            {"overstatements": []},  # wording check
             {
                 "bullets": [
                     {"original": "Built a RAG chatbot in Python for internal HR documents",

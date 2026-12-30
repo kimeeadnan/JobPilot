@@ -111,8 +111,8 @@ class Agent:
                 self._log(f"Score below {self.min_score}, but --force given: writing materials anyway.")
             letter = self._try("cover letter", lambda: write_cover_letter(job, resume, result, client))
             if letter:
-                flagged = len(letter.unsupported_claims)
-                self._log("Wrote cover letter" + (f" ({flagged} unsupported claims flagged)." if flagged else "."))
+                flagged = len(letter.unsupported_claims) + len(letter.overstatements)
+                self._log("Wrote cover letter" + (f" ({flagged} sentences to check)." if flagged else "."))
             bullets = self._try("resume bullets", lambda: rewrite_bullets(job, resume, result, client))
             if bullets:
                 self._log(f"Suggested {len(bullets.bullets)} bullet rewrites.")

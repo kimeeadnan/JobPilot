@@ -6,6 +6,7 @@ an exact quote for every claim, and Python verifies the quote instead of trustin
 
 from __future__ import annotations
 
+import json
 import re
 
 from pydantic import BaseModel
@@ -45,6 +46,14 @@ class ResumeEvidence:
     can't 'match' by gluing the end of one field to the start of the next."""
 
     def __init__(self, resume: ResumeProfile | BaseModel) -> None:
+        # Each job, project and degree as the set of its values.
+        self._entries = [
+            {words(v) for v in _strings(entry)}
+            for section in resume.model_dump().values()
+            if isinstance(section, list)
+            for entry in section
+            if isinstance(entry, dict)
+        ]
         self._skills = {words(s) for s in getattr(resume, "skills", [])}
         # Only descriptions of work done. Employer names ("Oracle") and job titles ("Machine Learning
         # Intern") are too weak: in the eval, counting titles moved a poor match from 40 to 78.
@@ -62,6 +71,15 @@ class ResumeEvidence:
             return False
         if any(f" {q} " in f for f in self._fields):
             return True
+        # The LLM sees the resume as JSON and sometimes quotes a whole entry that way. Every value
+        # must come from the same entry, so a real title can't be paired with another job's company.
+        try:
+            entry = json.loads(quote or "")
+        except ValueError:
+            entry = None
+        if isinstance(entry, dict):
+            values = {w for v in _strings(entry) if (w := words(v))}
+            return bool(values) and any(values <= e for e in self._entries)
         # "Python, SQL, and Git" quotes the skills section, which is stored as separate entries.
         items = [words(i) for i in re.split(r",|;|\band\b", quote or "")]
         items = [i for i in items if i]

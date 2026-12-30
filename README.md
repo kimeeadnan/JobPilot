@@ -42,7 +42,7 @@ python -m jobpilot match jd.txt resume.pdf                 # score only
 
 `run` parses both, scores the match, grades screening readiness (A-D), ranks skill gaps,
 and, if the score is 40+ (or `--force`), writes a cover letter and resume bullet rewrites.
-One full run is about 8 Gemini calls. If a later step fails (quota, network), you still get the rest,
+One full run is about 9 to 11 Gemini calls. If a later step fails (quota, network), you still get the rest,
 with the failed step listed at the top. Add `--save` to put it in the tracker.
 
 ```bash

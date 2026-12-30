@@ -1,6 +1,6 @@
 {
   "meta": {
-    "date": "2026-12-11 09:59",
+    "date": "2026-12-30 23:28",
     "model": "gemini-2.5-flash"
   },
   "summary": {
@@ -29,10 +29,12 @@
     },
     "letters": {
       "n": 6,
-      "claims": 35,
-      "first_draft_unsupported": 7,
-      "final_unsupported": 1,
-      "letters_revised": 3,
+      "claims": 38,
+      "first_draft_unsupported": 5,
+      "final_unsupported": 0,
+      "first_draft_overstated": 4,
+      "final_overstated": 0,
+      "letters_revised": 4,
       "bullets_kept": 16,
       "bullets_dropped": 2
     }
@@ -458,50 +460,60 @@
     {
       "job": "j1_junior_ai",
       "candidate": "c1_ai_grad",
-      "claims": 6,
-      "first_draft_unsupported": 0,
+      "claims": 7,
+      "first_draft_unsupported": 4,
       "final_unsupported": 0,
-      "revisions": 0,
+      "first_draft_overstated": 1,
+      "final_overstated": 0,
+      "revisions": 1,
       "bullets_kept": 3,
       "bullets_dropped": 0
     },
     {
       "job": "j2_grad_data_analyst",
       "candidate": "c1_ai_grad",
-      "claims": 6,
-      "first_draft_unsupported": 2,
+      "claims": 5,
+      "first_draft_unsupported": 0,
       "final_unsupported": 0,
-      "revisions": 1,
+      "first_draft_overstated": 0,
+      "final_overstated": 0,
+      "revisions": 0,
       "bullets_kept": 3,
       "bullets_dropped": 0
     },
     {
       "job": "j3_frontend_react",
       "candidate": "c2_web_dev",
-      "claims": 5,
+      "claims": 6,
       "first_draft_unsupported": 0,
       "final_unsupported": 0,
-      "revisions": 0,
+      "first_draft_overstated": 2,
+      "final_overstated": 0,
+      "revisions": 1,
       "bullets_kept": 3,
       "bullets_dropped": 0
     },
     {
       "job": "j5_backend_node",
       "candidate": "c2_web_dev",
-      "claims": 5,
-      "first_draft_unsupported": 2,
+      "claims": 6,
+      "first_draft_unsupported": 0,
       "final_unsupported": 0,
-      "revisions": 1,
+      "first_draft_overstated": 0,
+      "final_overstated": 0,
+      "revisions": 0,
       "bullets_kept": 4,
       "bullets_dropped": 0
     },
     {
       "job": "j7_red_flag_intern",
       "candidate": "c1_ai_grad",
-      "claims": 7,
+      "claims": 8,
       "first_draft_unsupported": 0,
       "final_unsupported": 0,
-      "revisions": 0,
+      "first_draft_overstated": 1,
+      "final_overstated": 0,
+      "revisions": 1,
       "bullets_kept": 0,
       "bullets_dropped": 2
     },
@@ -509,8 +521,10 @@
       "job": "j8_junior_ds",
       "candidate": "c1_ai_grad",
       "claims": 6,
-      "first_draft_unsupported": 3,
-      "final_unsupported": 1,
+      "first_draft_unsupported": 1,
+      "final_unsupported": 0,
+      "first_draft_overstated": 0,
+      "final_overstated": 0,
       "revisions": 1,
       "bullets_kept": 3,
       "bullets_dropped": 0
@@ -546,12 +560,12 @@
     },
     "cover_letter": {
       "items": 6,
-      "calls": 9,
-      "cached_calls": 9,
-      "calls_per_item": 1.5,
-      "input_tokens": 8043,
-      "output_tokens": 4438,
-      "avg_latency_s": 4.814666666666667
+      "calls": 20,
+      "cached_calls": 18,
+      "calls_per_item": 3.3333333333333335,
+      "input_tokens": 20819,
+      "output_tokens": 5726,
+      "avg_latency_s": 7.4070321385000195
     },
     "bullets": {
       "items": 6,

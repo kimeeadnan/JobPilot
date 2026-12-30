@@ -9,6 +9,7 @@ SYNONYMS = {"matches": [{"jd_skill": "PyTorch", "resume_skill": "torch"}]}
 SCREENING = {"checks": [{"requirement": "Python", "grade": "A", "evidence": "RAG chatbot in Python", "note": ""}]}
 GAPS = {"gaps": [{"skill": "Docker", "why_it_matters": "deploy", "suggestion": "Dockerise a project"}]}
 LETTER = {"body": "Dear Hiring Manager, I built a RAG chatbot.", "claims": [{"claim": "c", "evidence": "RAG chatbot"}]}
+WORDING_OK = {"overstatements": []}
 BULLETS = {
     "bullets": [
         {
@@ -23,7 +24,7 @@ NO_MATCH_RESUME = ResumeProfile(name="Ali", skills=["Excel"], years_experience=0
 
 
 def _full_client():
-    return FakeClient([JOB_JSON, RESUME_JSON, SYNONYMS, "Decent fit.", SCREENING, GAPS, LETTER, BULLETS])
+    return FakeClient([JOB_JSON, RESUME_JSON, SYNONYMS, "Decent fit.", SCREENING, GAPS, LETTER, WORDING_OK, BULLETS])
 
 
 def _full_client_without_resume():
@@ -61,7 +62,7 @@ def test_low_score_skips_materials():
 
 def test_force_writes_materials_anyway():
     letter = {"body": "Dear Hiring Manager, I use Excel.", "claims": [{"claim": "c", "evidence": "Excel"}]}
-    client = FakeClient([JOB_JSON, {"matches": []}, "Poor fit.", {"checks": []}, GAPS, letter])
+    client = FakeClient([JOB_JSON, {"matches": []}, "Poor fit.", {"checks": []}, GAPS, letter, WORDING_OK])
 
     pack = run(JD_TEXT, NO_MATCH_RESUME, client, force=True)
     assert pack.match.score < 40

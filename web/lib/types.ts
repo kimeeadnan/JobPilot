@@ -46,7 +46,14 @@ export interface Pack {
       related_experience: string | null;
     }[];
   } | null;
-  cover_letter: { body: string; unsupported_claims: string[]; missing_skills_mentioned: string[] } | null;
+  cover_letter: {
+    body: string;
+    unsupported_claims: string[];
+    missing_skills_mentioned: string[];
+    // Optional: results saved in the browser before this check existed don't have them.
+    overstatements?: { sentence: string; problem: string }[];
+    wording_checked?: boolean;
+  } | null;
   bullets: { bullets: { original: string; rewritten: string; why: string }[]; dropped: number } | null;
   steps: string[];
   failed: Record<string, string>;

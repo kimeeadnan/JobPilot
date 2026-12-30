@@ -1,6 +1,6 @@
 # Evaluation Results
 
-Run: 2026-12-11 09:59 · model `gemini-2.5-flash` · 8 job descriptions · 16 job/candidate pairs
+Run: 2026-12-30 23:28 · model `gemini-2.5-flash` · 8 job descriptions · 16 job/candidate pairs
 
 Dataset: `eval/dataset/` (fictional postings and candidates). Human scores were set by hand before running the system. Small dataset, so treat numbers as indicative, not definitive.
 
@@ -71,12 +71,16 @@ Letters written for the 6 pairs scoring ≥ 40.
 
 | Metric | Value |
 |---|---|
-| Claims made | 35 |
-| Unproven claims in first drafts | 7 |
-| Letters sent back for a fix | 3 |
-| Unproven claims after the check | 1 (shown to the user as warnings) |
+| Claims made | 38 |
+| Unproven claims in first drafts | 5 |
+| Overstated sentences in first drafts | 4 |
+| Overstated sentences after the check | 0 (shown to the user as warnings) |
+| Letters sent back for a fix | 4 |
+| Unproven claims after the check | 0 (shown to the user as warnings) |
 | Bullet rewrites kept | 16 |
 | Bullet rewrites dropped by honesty check | 2 |
+
+Overstated sentences are found by the app's own LLM check, so treat that count as a trend, not a guarantee: it can miss some.
 
 ## 4. Cost and speed
 
@@ -85,7 +89,7 @@ Letters written for the 6 pairs scoring ≥ 40.
 | jd_parse | 8 | 8 | 1.0 | 10,383 | 1,310 | 1.1s |
 | match | 16 | 15 | 0.9 | 7,563 | 1,477 | 5.4s |
 | baseline | 16 | 16 | 1.0 | 8,406 | 872 | 4.3s |
-| cover_letter | 6 | 9 | 1.5 | 8,043 | 4,438 | 4.8s |
+| cover_letter | 6 | 20 | 3.3 | 20,819 | 5,726 | 7.4s |
 | bullets | 6 | 6 | 1.0 | 3,342 | 1,299 | 2.4s |
 
 Latency is per call as seen by the app, including any free-tier rate-limit waits and retries.

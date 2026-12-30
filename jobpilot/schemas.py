@@ -184,11 +184,27 @@ class CoverLetterDraft(BaseModel):
     claims: list[Claim] = Field(description="Every factual claim about the candidate in the letter.")
 
 
+class Overstatement(BaseModel):
+    sentence: str = Field(description="The sentence, copied EXACTLY from the letter in its original language.")
+    problem: str = Field(description="In English, under 15 words: what it says that the resume does not.")
+
+
+class WordingCheck(BaseModel):
+    """LLM output: sentences that say more than the resume does."""
+
+    overstatements: list[Overstatement]
+
+
 class CoverLetter(CoverLetterDraft):
     # Filled by the app, not the model.
     unsupported_claims: list[str] = Field(default_factory=list, description="Claims still unproven at the end.")
     first_draft_unsupported: int = Field(default=0, description="Unproven claims in the first draft.")
     revisions: int = Field(default=0, description="How many times the letter was sent back to fix claims.")
+    overstatements: list[Overstatement] = Field(
+        default_factory=list, description="Sentences that still say more than the resume does."
+    )
+    first_draft_overstatements: int = Field(default=0, description="Overstated sentences in the first draft.")
+    wording_checked: bool = Field(default=True, description="False if the wording check itself failed.")
     missing_skills_mentioned: list[str] = Field(
         default_factory=list, description="Skills the candidate lacks that the letter text still mentions."
     )
