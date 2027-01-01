@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 736" width="1200" height="736" role="img" aria-labelledby="ti de">
+<title id="ti">JobPilot architecture</title>
+<desc id="de">The browser talks to a Next.js website, which passes requests to a FastAPI backend. The API uses Google Gemini and a Postgres database. One analysis has five steps: read the job, match score, screening, skill gaps, then cover letter and bullets. Gemini handles language; Python code calculates the score and checks Gemini's answers.</desc>
+<defs><marker id="h" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#17212b"/></marker></defs>
+<style>text{font-family:Arial,Helvetica,sans-serif;fill:#17212b}.h{font-size:26px;font-weight:700}.t{font-size:19px;font-weight:700}.s{font-size:17px;font-weight:700}.b{font-size:15px}.m{font-size:14px;fill:#55636f}.ai{font-size:14px;font-weight:700;fill:#8a5200}.co{font-size:14px;font-weight:700;fill:#0b5cad}.a{stroke:#17212b;stroke-width:2;fill:none}</style>
+<rect width="1200" height="736" fill="#fff"/>
+<text x="40" y="48" class="h" text-anchor="start">JobPilot architecture</text>
+<rect x="40" y="80" width="260" height="230" rx="8" fill="#ffffff" stroke="#0b5cad" stroke-width="2"/>
+<text x="56" y="110" class="t">Browser</text>
+<text x="56" y="130" class="m">You or a visitor</text>
+<text x="56" y="156" class="b">Analyze, Tracker, Insights</text>
+<text x="56" y="176" class="b"></text>
+<text x="56" y="196" class="b">Saved here, not on the server:</text>
+<text x="56" y="216" class="b">resume, results, cover letter,</text>
+<text x="56" y="236" class="b">Gemini key (if you paste one)</text>
+<rect x="370" y="80" width="220" height="230" rx="8" fill="#ffffff" stroke="#0b5cad" stroke-width="2"/>
+<text x="386" y="110" class="t">Website</text>
+<text x="386" y="130" class="m">Next.js, TypeScript · Vercel</text>
+<text x="386" y="156" class="b">Serves the pages</text>
+<text x="386" y="176" class="b">Passes /api requests on</text>
+<text x="386" y="196" class="b">to the API, so the browser</text>
+<text x="386" y="216" class="b">talks to one address</text>
+<rect x="660" y="80" width="230" height="230" rx="8" fill="#ffffff" stroke="#0b5cad" stroke-width="2"/>
+<text x="676" y="110" class="t">API</text>
+<text x="676" y="130" class="m">FastAPI, Python · Render</text>
+<text x="676" y="156" class="b">Runs the analysis</text>
+<text x="676" y="176" class="b">Accounts and login</text>
+<text x="676" y="196" class="b">Tracker and insights</text>
+<text x="676" y="216" class="b">Streams progress live</text>
+<rect x="960" y="80" width="200" height="95" rx="8" fill="#ffffff" stroke="#8a5200" stroke-width="2"/>
+<text x="976" y="110" class="t">Gemini</text>
+<text x="976" y="130" class="m">Google AI</text>
+<text x="976" y="156" class="b">Reads and writes text</text>
+<rect x="960" y="205" width="200" height="105" rx="8" fill="#ffffff" stroke="#17693f" stroke-width="2"/>
+<text x="976" y="235" class="t">Database</text>
+<text x="976" y="255" class="m">Postgres · Neon</text>
+<text x="976" y="281" class="b">Accounts, applications</text>
+<path d="M306 195L364 195" class="a" marker-end="url(#h)" marker-start="url(#h)"/>
+<path d="M596 195L654 195" class="a" marker-end="url(#h)" marker-start="url(#h)"/>
+<path d="M896 128L954 128" class="a" marker-end="url(#h)" marker-start="url(#h)"/>
+<path d="M896 257L954 257" class="a" marker-end="url(#h)" marker-start="url(#h)"/>
+<path d="M775 316V356" class="a" marker-end="url(#h)"/>
+<rect x="40" y="362" width="1120" height="306" rx="8" fill="#eef1f4" stroke="#d3dae0"/>
+<text x="60" y="396" class="t" text-anchor="start">What one analysis does</text>
+<text x="1140" y="396" class="m" text-anchor="end">Your resume is read once, when you upload it</text>
+<rect x="60" y="416" width="196" height="190" rx="8" fill="#fff" stroke="#55636f" stroke-width="1.5"/>
+<text x="74" y="446" class="s" text-anchor="start">1. Read the job</text>
+<text x="74" y="474" class="ai" text-anchor="start">Gemini</text>
+<text x="74" y="494" class="b" text-anchor="start">Pulls out skills,</text>
+<text x="74" y="512" class="b" text-anchor="start">salary, red flags</text>
+<text x="74" y="542" class="co" text-anchor="start">Python code</text>
+<text x="74" y="562" class="b" text-anchor="start">Checks “and” vs “or”</text>
+<text x="74" y="580" class="b" text-anchor="start">in the posting</text>
+<rect x="281" y="416" width="196" height="190" rx="8" fill="#fff" stroke="#55636f" stroke-width="1.5"/>
+<text x="295" y="446" class="s" text-anchor="start">2. Match score</text>
+<text x="295" y="474" class="ai" text-anchor="start">Gemini</text>
+<text x="295" y="494" class="b" text-anchor="start">Spots synonyms,</text>
+<text x="295" y="512" class="b" text-anchor="start">explains the score</text>
+<text x="295" y="542" class="co" text-anchor="start">Python code</text>
+<text x="295" y="562" class="b" text-anchor="start">Calculates the score</text>
+<text x="295" y="580" class="b" text-anchor="start">from 0 to 100</text>
+<path d="M258 511L278 511" class="a" marker-end="url(#h)"/>
+<rect x="502" y="416" width="196" height="190" rx="8" fill="#fff" stroke="#55636f" stroke-width="1.5"/>
+<text x="516" y="446" class="s" text-anchor="start">3. Screening</text>
+<text x="516" y="474" class="ai" text-anchor="start">Gemini</text>
+<text x="516" y="494" class="b" text-anchor="start">Grades each</text>
+<text x="516" y="512" class="b" text-anchor="start">requirement A to D</text>
+<text x="516" y="542" class="co" text-anchor="start">Python code</text>
+<text x="516" y="562" class="b" text-anchor="start">Confirms the quotes</text>
+<text x="516" y="580" class="b" text-anchor="start">are in your resume</text>
+<path d="M479 511L499 511" class="a" marker-end="url(#h)"/>
+<rect x="723" y="416" width="196" height="190" rx="8" fill="#fff" stroke="#55636f" stroke-width="1.5"/>
+<text x="737" y="446" class="s" text-anchor="start">4. Skill gaps</text>
+<text x="737" y="474" class="ai" text-anchor="start">Gemini</text>
+<text x="737" y="494" class="b" text-anchor="start">Ranks them and</text>
+<text x="737" y="512" class="b" text-anchor="start">suggests next steps</text>
+<text x="737" y="542" class="co" text-anchor="start">Python code</text>
+<text x="737" y="562" class="b" text-anchor="start">Decides which skills</text>
+<text x="737" y="580" class="b" text-anchor="start">are missing</text>
+<path d="M700 511L720 511" class="a" marker-end="url(#h)"/>
+<rect x="944" y="416" width="196" height="190" rx="8" fill="#fff" stroke="#55636f" stroke-width="1.5"/>
+<text x="958" y="446" class="s" text-anchor="start">5. Letter, bullets</text>
+<text x="958" y="474" class="ai" text-anchor="start">Gemini</text>
+<text x="958" y="494" class="b" text-anchor="start">Writes, then checks</text>
+<text x="958" y="512" class="b" text-anchor="start">for stretched claims</text>
+<text x="958" y="542" class="co" text-anchor="start">Python code</text>
+<text x="958" y="562" class="b" text-anchor="start">Catches made-up</text>
+<text x="958" y="580" class="b" text-anchor="start">numbers and skills</text>
+<path d="M921 511L941 511" class="a" marker-end="url(#h)"/>
+<text x="60" y="640" class="m" text-anchor="start">Step 5 is skipped when the score is under 40, unless you ask for it. If steps 3 to 5 fail, you still get the rest.</text>
+<text x="40" y="706" class="b" text-anchor="start">On your own computer: the same website and API, with a SQLite file instead of Postgres and no login.</text>
+</svg>

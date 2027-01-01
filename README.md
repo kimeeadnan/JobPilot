@@ -15,6 +15,10 @@ An AI agent that helps with my own job search: it reads a job description, compa
 - **Accounts** (online only): each person gets a private, saved tracker; guests can try it without signing up
 - **Web UI**: Next.js + TypeScript in `web/`, talking to a FastAPI backend in `jobpilot/api/`
 
+## Architecture
+
+![JobPilot architecture: browser, Next.js website, FastAPI backend, Gemini and Postgres, and the five steps of one analysis](docs/architecture.svg)
+
 ## Run locally
 
 ```bash
