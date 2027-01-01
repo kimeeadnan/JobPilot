@@ -12,7 +12,7 @@ const LINKS = [
 
 export default function Nav() {
   const path = usePathname();
-  const { running } = useStore();
+  const { running, config } = useStore();
   return (
     <header className="border-b border-line bg-surface">
       <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 px-4">
@@ -27,7 +27,17 @@ export default function Nav() {
             {label}
           </Link>
         ))}
-        {running && path !== "/" && <span className="ml-auto text-sm text-muted">Analysis running…</span>}
+        <span className="ml-auto flex min-w-0 items-center gap-4 text-sm">
+          {running && path !== "/" && <span className="text-muted">Analysis running…</span>}
+          {config?.accounts &&
+            (config.user ? (
+              <Link href="/account" title={config.user.email} className="max-w-48 truncate py-3 text-muted hover:text-ink">
+                {config.user.email}
+              </Link>
+            ) : (
+              <Link href="/login" className="py-3 font-medium text-accent">Log in</Link>
+            ))}
+        </span>
       </nav>
     </header>
   );

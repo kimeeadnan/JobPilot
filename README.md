@@ -12,6 +12,7 @@ An AI agent that helps with my own job search: it reads a job description, compa
 - **Gap Analyzer, Cover Letter Writer, Resume Tweaks**: evidence-only, never invents experience
 - **Screening Checker**: requirement-by-requirement A–D grade instead of a fake "ATS score"
 - **Application Tracker + Weekly Insights**: SQLite
+- **Accounts** (online only): each person gets a private, saved tracker; guests can try it without signing up
 - **Web UI**: Next.js + TypeScript in `web/`, talking to a FastAPI backend in `jobpilot/api/`
 
 ## Run locally

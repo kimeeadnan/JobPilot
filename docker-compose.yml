@@ -6,6 +6,7 @@ services:
       - path: .env
         required: false
     environment:
+      DATABASE_URL: "" # no accounts: this setup is for one person
       JOBPILOT_DB: /data/jobpilot.db # in the mounted folder below, whatever .env says
     volumes:
       - ./data:/data

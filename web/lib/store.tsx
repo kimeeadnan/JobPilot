@@ -4,7 +4,7 @@
 // Resume and last result stay in this browser (localStorage) and survive a reload.
 
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { analyze, get } from "./api";
+import { analyze, forgetBrowser, get } from "./api";
 import type { AppConfig, Pack, Resume } from "./types";
 
 interface Saved {
@@ -17,6 +17,8 @@ interface Saved {
 interface Store extends Saved {
   ready: boolean;
   config: AppConfig | null;
+  refreshConfig: () => Promise<void>; // after logging in
+  clear: () => void; // after logging out
   update: (change: Partial<Saved>) => void;
   running: boolean;
   steps: string[];
@@ -44,6 +46,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState("");
   const abort = useRef<AbortController | null>(null);
 
+  const refreshConfig = useCallback(async () => setConfig(await get<AppConfig>("config")), []);
+
   useEffect(() => {
     try {
       setSaved({ ...EMPTY, ...JSON.parse(localStorage.getItem(STORAGE) ?? "{}") });
@@ -51,8 +55,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       // unreadable: start fresh
     }
     setReady(true);
-    get<AppConfig>("config").then(setConfig, (err: Error) => setError(err.message));
-  }, []);
+    refreshConfig().catch((err: Error) => setError(err.message));
+  }, [refreshConfig]);
 
   useEffect(() => {
     if (!ready) return;
@@ -64,6 +68,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [ready, saved]);
 
   const update = useCallback((change: Partial<Saved>) => setSaved((s) => ({ ...s, ...change })), []);
+
+  /** Wipe the resume, results and key, so the next person on this computer can't see them. */
+  function clear() {
+    abort.current?.abort();
+    forgetBrowser();
+    setSaved(EMPTY);
+    setSteps([]);
+    setError("");
+    setConfig((c) => c && { ...c, user: null, temporary_tracker: true });
+  }
 
   async function run(force: boolean) {
     if (!saved.resume || running) return;
@@ -85,7 +99,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <Context value={{ ...saved, ready, config, update, running, steps, error, run, stop: () => abort.current?.abort() }}>
+    <Context
+      value={{
+        ...saved,
+        ready,
+        config,
+        refreshConfig,
+        clear,
+        update,
+        running,
+        steps,
+        error,
+        run,
+        stop: () => abort.current?.abort(),
+      }}
+    >
       {children}
     </Context>
   );

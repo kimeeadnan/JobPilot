@@ -6,6 +6,7 @@
     python -m jobpilot parse-resume RESUME_FILE
     python -m jobpilot track add|list|status|notes|delete ...
     python -m jobpilot insights
+    python -m jobpilot reset-password EMAIL      (online accounts; needs DATABASE_URL)
 
 JD_FILE can be "-" to read the job description from stdin (paste, then Ctrl+D).
 """
@@ -13,13 +14,17 @@ JD_FILE can be "-" to read the job description from stdin (paste, then Ctrl+D).
 from __future__ import annotations
 
 import argparse
+import getpass
 import logging
-import sqlite3
 import sys
 from pathlib import Path
 
+from sqlalchemy.exc import SQLAlchemyError
+
+from jobpilot.accounts import Accounts
 from jobpilot.agent.orchestrator import DEFAULT_MIN_SCORE, ApplicationPack, run
-from jobpilot.config import ConfigError
+from jobpilot.config import ConfigError, get_settings
+from jobpilot.db import url_engine
 from jobpilot.llm.client import LLMClient, LLMError, get_client
 from jobpilot.schemas import Application, CoverLetter, MatchResult
 from jobpilot.tools.jd_parser import parse_jd
@@ -175,6 +180,8 @@ def build_parser() -> argparse.ArgumentParser:
     td.add_argument("id", type=int)
 
     sub.add_parser("insights", help="This week's application stats and tips.")
+    rp = sub.add_parser("reset-password", help="Set a new password for an online account.")
+    rp.add_argument("email")
     return parser
 
 
@@ -212,6 +219,14 @@ def main(argv: list[str] | None = None, client: LLMClient | None = None) -> int:
             print(format_insights(weekly_insights(Tracker(args.db).list())))
             return 0
 
+        if args.command == "reset-password":
+            url = get_settings().database_url
+            if not url:
+                raise ConfigError("Set DATABASE_URL to the online database first.")
+            Accounts(url_engine(url)).set_password(args.email, getpass.getpass("New password: "))
+            print("Password changed. That account is logged out everywhere.")
+            return 0
+
         client = client or get_client()
         if args.command == "run":
             pack = run(_read_jd(args.jd), args.resume, client, min_score=args.min_score, force=args.force)
@@ -233,7 +248,7 @@ def main(argv: list[str] | None = None, client: LLMClient | None = None) -> int:
             resume = parse_resume(args.resume, client)
             result = match(job, resume, client)
             print(result.model_dump_json(indent=2) if args.json else format_match(result, job.title))
-    except (ConfigError, LLMError, OSError, ValueError, KeyError, sqlite3.Error) as err:
+    except (ConfigError, LLMError, OSError, ValueError, KeyError, SQLAlchemyError) as err:
         msg = err.args[0] if isinstance(err, KeyError) and err.args else err
         print(f"Error: {msg}", file=sys.stderr)
         return 1

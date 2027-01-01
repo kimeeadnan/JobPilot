@@ -4,6 +4,10 @@ pydantic>=2.6,<3          # validated, structured LLM outputs
 python-dotenv>=1.0,<2     # load API keys from .env
 pypdf>=7.1,<8             # read resume PDFs
 
+# Tracker and accounts
+sqlalchemy>=2.0,<3
+psycopg[binary]>=3.2,<4   # Postgres, only used when DATABASE_URL is set
+
 # API for the Next.js UI (web/)
 fastapi>=0.121,<1
 uvicorn>=0.30,<1

@@ -16,8 +16,9 @@ from tests.test_orchestrator import _full_client_without_resume
 def http(tmp_path, monkeypatch):
     monkeypatch.setenv("JOBPILOT_DB", str(tmp_path / "api.db"))
     monkeypatch.setenv("GEMINI_API_KEY", "")
+    monkeypatch.setenv("DATABASE_URL", "")
     get_settings.cache_clear()
-    api._sessions.clear()
+    api._guests.clear()
     yield TestClient(api.app)
     api.app.dependency_overrides.clear()
     get_settings.cache_clear()
@@ -57,7 +58,9 @@ def test_bad_uploads(http, data, name, status, detail):
 
 
 def test_missing_key(http):
-    assert http.get("/api/config").json() == {"has_key": False, "temporary_tracker": False}
+    assert http.get("/api/config").json() == {
+        "has_key": False, "accounts": False, "user": None, "temporary_tracker": False
+    }
     r = upload(http, RESUME_TEXT.encode())
     assert r.status_code == 400 and "API key" in r.json()["detail"]
 

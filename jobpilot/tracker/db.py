@@ -1,7 +1,7 @@
-"""F7: SQLite application tracker.
+"""F7: application tracker, one row per job.
 
-One table, one row per job. Uses only the standard library (sqlite3), and the
-database file lives in data/ (git-ignored, it's personal data).
+By default the rows are in a SQLite file in data/ (git-ignored, it's personal data). Online they are
+in Postgres, and each account only ever sees its own: every query here filters on `user_id`.
 
     tracker = Tracker()                     # path from JOBPILOT_DB, default data/jobpilot.db
     app = tracker.add(Application(company="Acme", role="AI Engineer", score=72))
@@ -11,120 +11,109 @@ database file lives in data/ (git-ignored, it's personal data).
 from __future__ import annotations
 
 import json
-import sqlite3
 from datetime import date
 from pathlib import Path
 
+from sqlalchemy import Engine, delete, func, insert, select, update
+
 from jobpilot.config import get_settings
+from jobpilot.db import LOCAL_USER, applications, file_engine, memory_engine
 from jobpilot.schemas import Application, ApplicationStatus
 
 STATUSES: tuple[str, ...] = ("saved", "applied", "interview", "rejected", "offer")
 
-_SCHEMA = """
-CREATE TABLE IF NOT EXISTS applications (
-    id             INTEGER PRIMARY KEY AUTOINCREMENT,
-    company        TEXT    NOT NULL,
-    role           TEXT    NOT NULL,
-    score          INTEGER NOT NULL CHECK (score BETWEEN 0 AND 100),
-    status         TEXT    NOT NULL DEFAULT 'saved',
-    date_saved     TEXT    NOT NULL,
-    date_applied   TEXT,
-    updated_at     TEXT    NOT NULL,
-    missing_skills TEXT    NOT NULL DEFAULT '[]',
-    notes          TEXT    NOT NULL DEFAULT ''
-)
-"""
-
-_COLUMNS = ("company", "role", "score", "status", "date_saved", "date_applied", "updated_at", "missing_skills", "notes")
-
 
 class Tracker:
-    def __init__(self, path: str | Path | None = None) -> None:
-        self.path = str(path or get_settings().db_path)
-        if self.path != ":memory:":
-            Path(self.path).parent.mkdir(parents=True, exist_ok=True)
-        self._conn = sqlite3.connect(self.path, check_same_thread=False)  # the API serves requests on several threads
-        self._conn.row_factory = sqlite3.Row
-        self._conn.execute(_SCHEMA)
-        self._conn.commit()
+    def __init__(
+        self, path: str | Path | None = None, *, engine: Engine | None = None, user_id: int = LOCAL_USER
+    ) -> None:
+        self._user_id = user_id
+        self._private = False  # True: the database is ours alone, so close() discards it
+        if engine is None:
+            path = path or get_settings().db_path
+            self._private = str(path) == ":memory:"
+            engine = memory_engine() if self._private else file_engine(path)
+        self._engine = engine
 
     def close(self) -> None:
-        self._conn.close()
+        if self._private:
+            self._engine.dispose()
 
     # --- conversion ---------------------------------------------------------
 
-    @staticmethod
-    def _to_row(app: Application) -> tuple:
-        return (
-            app.company,
-            app.role,
-            app.score,
-            app.status,
-            app.date_saved.isoformat(),
-            app.date_applied.isoformat() if app.date_applied else None,
-            app.updated_at.isoformat(),
-            json.dumps(app.missing_skills),
-            app.notes,
-        )
+    def _to_row(self, app: Application) -> dict:
+        row = app.model_dump(mode="json", exclude={"id"})  # dates become ISO text
+        return row | {"missing_skills": json.dumps(app.missing_skills), "user_id": self._user_id}
 
     @staticmethod
-    def _from_row(row: sqlite3.Row) -> Application:
-        data = dict(row)
+    def _from_row(row) -> Application:
+        data = dict(row._mapping)
+        del data["user_id"]
         data["missing_skills"] = json.loads(data["missing_skills"])
         return Application.model_validate(data)
+
+    def _mine(self, app_id: int):
+        return (applications.c.id == app_id) & (applications.c.user_id == self._user_id)
 
     # --- CRUD ---------------------------------------------------------------
 
     def add(self, app: Application) -> Application:
-        if app.status in ("applied", "interview", "rejected", "offer") and app.date_applied is None:
+        if app.status != "saved" and app.date_applied is None:
             app = app.model_copy(update={"date_applied": app.date_saved})
-        cur = self._conn.execute(
-            f"INSERT INTO applications ({', '.join(_COLUMNS)}) VALUES ({', '.join('?' * len(_COLUMNS))})",
-            self._to_row(app),
-        )
-        self._conn.commit()
-        return app.model_copy(update={"id": cur.lastrowid})
+        with self._engine.begin() as db:
+            result = db.execute(insert(applications).values(self._to_row(app)))
+        return app.model_copy(update={"id": result.inserted_primary_key[0]})
 
     def get(self, app_id: int) -> Application:
-        row = self._conn.execute("SELECT * FROM applications WHERE id = ?", (app_id,)).fetchone()
+        with self._engine.connect() as db:
+            row = db.execute(select(applications).where(self._mine(app_id))).one_or_none()
         if row is None:
             raise KeyError(f"No application with id {app_id}")
         return self._from_row(row)
 
+    def count(self) -> int:
+        query = select(func.count()).select_from(applications).where(applications.c.user_id == self._user_id)
+        with self._engine.connect() as db:
+            return db.execute(query).scalar_one()
+
     def list(self, status: ApplicationStatus | None = None) -> list[Application]:
-        sql, args = "SELECT * FROM applications", ()
+        query = select(applications).where(applications.c.user_id == self._user_id)
         if status:
-            sql, args = sql + " WHERE status = ?", (status,)
-        rows = self._conn.execute(sql + " ORDER BY date_saved DESC, id DESC", args).fetchall()
-        return [self._from_row(r) for r in rows]
+            query = query.where(applications.c.status == status)
+        query = query.order_by(applications.c.date_saved.desc(), applications.c.id.desc())
+        with self._engine.connect() as db:
+            return [self._from_row(r) for r in db.execute(query)]
+
+    def _change(self, app_id: int, **values) -> None:
+        with self._engine.begin() as db:
+            if db.execute(update(applications).where(self._mine(app_id)).values(**values)).rowcount == 0:
+                raise KeyError(f"No application with id {app_id}")
 
     def set_status(self, app_id: int, status: ApplicationStatus, on: date | None = None) -> Application:
         if status not in STATUSES:
             raise ValueError(f"Unknown status {status!r}. Use one of: {', '.join(STATUSES)}")
-        app = self.get(app_id)
         on = on or date.today()
-        date_applied = app.date_applied
+        date_applied = self.get(app_id).date_applied
         if status == "saved":
             date_applied = None  # moved back: it wasn't sent, so insights must not count it
         elif date_applied is None:
             date_applied = on  # moving past 'saved' means it was sent
-        self._conn.execute(
-            "UPDATE applications SET status = ?, date_applied = ?, updated_at = ? WHERE id = ?",
-            (status, date_applied.isoformat() if date_applied else None, on.isoformat(), app_id),
+        self._change(
+            app_id,
+            status=status,
+            date_applied=date_applied.isoformat() if date_applied else None,
+            updated_at=on.isoformat(),
         )
-        self._conn.commit()
         return self.get(app_id)
 
     def set_notes(self, app_id: int, notes: str) -> Application:
-        self.get(app_id)  # raises if missing
-        self._conn.execute("UPDATE applications SET notes = ? WHERE id = ?", (notes, app_id))
-        self._conn.commit()
+        self._change(app_id, notes=notes)
         return self.get(app_id)
 
     def delete(self, app_id: int) -> None:
-        if self._conn.execute("DELETE FROM applications WHERE id = ?", (app_id,)).rowcount == 0:
-            raise KeyError(f"No application with id {app_id}")
-        self._conn.commit()
+        with self._engine.begin() as db:
+            if db.execute(delete(applications).where(self._mine(app_id))).rowcount == 0:
+                raise KeyError(f"No application with id {app_id}")
 
 
 def application_from_pack(pack, notes: str = "") -> Application:

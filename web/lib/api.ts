@@ -6,6 +6,12 @@ const SESSION = "jobpilot.session";
 export const getKey = () => sessionStorage.getItem(KEY) ?? "";
 export const setKey = (key: string) => sessionStorage.setItem(KEY, key.trim());
 
+/** Forget the key and guest id, so the next person on this browser starts clean. */
+export function forgetBrowser() {
+  sessionStorage.removeItem(KEY);
+  localStorage.removeItem(SESSION);
+}
+
 function sessionId(): string {
   let id = localStorage.getItem(SESSION);
   if (!id) {
@@ -49,6 +55,7 @@ export const get = async <T>(path: string): Promise<T> => (await send(path)).jso
 export const post = async <T>(path: string, body: unknown): Promise<T> => (await send(path, json("POST", body))).json();
 export const patch = async <T>(path: string, body: unknown): Promise<T> =>
   (await send(path, json("PATCH", body))).json();
+export const act = (path: string, body: unknown = {}) => send(path, json("POST", body)); // no reply needed
 export const remove = (path: string) => send(path, { method: "DELETE" });
 export const report = async (pack: Pack) => (await send("report", json("POST", pack))).text();
 

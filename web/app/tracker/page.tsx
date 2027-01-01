@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { get, patch, post, remove } from "@/lib/api";
 import { useStore } from "@/lib/store";
@@ -41,7 +42,15 @@ export default function TrackerPage() {
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">Applications</h1>
       {config?.temporary_tracker && (
-        <p className="text-muted">This is a demo: your list is private to this browser and is not kept for long.</p>
+        <p className="text-muted">
+          You’re a guest, so this list is only in this browser and won’t be kept for long.
+          {config.accounts && (
+            <>
+              {" "}
+              <Link href="/login?new" className="text-accent underline">Create an account</Link> to keep it.
+            </>
+          )}
+        </p>
       )}
       {error && <p role="alert" className="panel border-bad text-bad">{error}</p>}
 

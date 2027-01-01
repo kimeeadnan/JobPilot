@@ -29,6 +29,7 @@ class Settings:
     gemini_model: str
     llm_max_retries: int
     db_path: str
+    database_url: str | None  # set = online version with accounts
 
 
 @lru_cache
@@ -54,4 +55,5 @@ def get_settings() -> Settings:
         gemini_model=os.getenv("GEMINI_MODEL", "").strip() or "gemini-2.5-flash",
         llm_max_retries=int(retries),
         db_path=os.getenv("JOBPILOT_DB", "").strip() or "data/jobpilot.db",
+        database_url=os.getenv("DATABASE_URL", "").strip() or None,
     )

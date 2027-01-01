@@ -89,5 +89,7 @@ export interface Insights {
 
 export interface AppConfig {
   has_key: boolean;
+  accounts: boolean;
+  user: { id: number; email: string } | null;
   temporary_tracker: boolean;
 }
