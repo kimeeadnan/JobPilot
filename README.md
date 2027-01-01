@@ -30,6 +30,7 @@ pytest
 
 ```bash
 ./dev.sh                                                  # web UI on http://localhost:3000
+./dev.sh --edit                                           # same, reloads on code changes (uses more memory)
 ```
 
 Or with Docker: `docker compose up --build`.

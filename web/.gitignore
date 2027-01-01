@@ -1,5 +1,6 @@
 node_modules/
 .next/
+.next-build.log
 next-env.d.ts
 *.tsbuildinfo
 test-results/

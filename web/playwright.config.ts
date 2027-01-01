@@ -8,7 +8,7 @@ const API = "http://127.0.0.1:8123";
 export default defineConfig({
   testDir: "e2e",
   timeout: 20_000,
-  workers: 2,
+  workers: 1, // each one is a whole browser; keeps small machines alive
   use: { baseURL: "http://127.0.0.1:3123", trace: "retain-on-failure" },
   webServer: [
     {
